@@ -67,7 +67,8 @@ test pedersen::tests::test_show_g_and_h ... ok
 ## More Interesting Demos
 Now, let's do some more interesting demos.
 
-**First one**, what will _Pedersen Commitment_ `r*G + v*H` look like if _r=0_ and _v=1,2,3..._?
+### First Demo
+What will _Pedersen Commitment_ `r*G + v*H` look like if _r=0_ and _v=1,2,3..._?
 
 ```Rust
 	#[test]
@@ -97,7 +98,8 @@ running 1 test
 test pedersen::tests::test_pedersen_zero_r ... ok
 ```
 
-**Second one**, if an _input_ commitment is `113*G + 3*H`, and it connects to two _output_ commitment: `71*G + 2*H` and `42*G + 1*H`, that means these 2 outputs _spent_ that 1 input, does the _input_ equal to sum of _outputs_?
+### Second Demo
+If an _input_ commitment is `113*G + 3*H`, and it connects to two _output_ commitment: `71*G + 2*H` and `42*G + 1*H`, that means these 2 outputs _spent_ that 1 input, does the _input_ equal to sum of _outputs_? Suppose this is a case that Alice has 3 coins and give Bob 2 coins and get 1 coin as change.
 
 ```Rust
 	#[test]
@@ -142,5 +144,58 @@ running 1 test
 sum last2:	Commitment(0955e54cd28baa1416c1f795f6ddba1c2d1f760c9d9b515360ef944babe3eea352)
 test pedersen::tests::test_pedersen_demo_sum ... ok
 ```
-As we see, indeed _input_ = _output1_ + _output2_.
+As we see, indeed _input_ = _output1_ + _output2_, 1st line `113*G+3*H` result is same as 4th line sum result.
 
+### Third Demo
+Still use above case Alice has 3 coins and give Bob 2 coins and get 1 coin as change. In above demo, Alice can easily deduce the private key of the _output_ which Bob got, _**71**_, because Alice can do a simple arithmetic: _**113-42=71**_. If Bob want to set a private key on his owned output which only himself know the key, how to do?
+
+For example, Bob pick a private key _28_ for his owned output.
+
+```Rust
+	#[test]
+	fn test_pedersen_demo_safe_output() {
+		let secp = Secp256k1::with_caps(ContextFlag::Commit);
+
+		fn commit(value: u64, blinding: SecretKey) -> Commitment {
+			let secp = Secp256k1::with_caps(ContextFlag::Commit);
+			secp.commit(value, blinding).unwrap()
+		}
+
+		let mut r1 = SecretKey([0;32]);
+		let mut r2 = SecretKey([0;32]);
+		let mut r3 = SecretKey([0;32]);
+		let mut r4 = SecretKey([0;32]);
+
+		r1.0[31] = 113;
+		r2.0[31] = 71;
+		r3.0[31] = 42;
+		r4.0[31] = 28;
+
+		let commit_1 = commit(3, r1);
+		let commit_2 = commit(2, secp.blind_sum(vec![r2, r4], vec![]).unwrap());
+		let commit_3 = commit(1, r3);
+
+		let sum23 = secp.commit_sum(vec![commit_2, commit_3], vec![]).unwrap();
+
+		println!("  input=113*G+3*H:\t{:?}\noutput1= 99*G+2*H:\t{:?}\noutput2= 42*G+1*H:\t{:?}\n\tsum last2:\t{:?}",
+				 commit_1,
+				 commit_2,
+				 commit_3,
+				 sum23,
+		);
+	}
+```
+
+```
+$ cargo test test_pedersen_demo_safe_output -- --nocapture
+
+running 1 test
+  input=113*G+3*H:	Commitment(0955e54cd28baa1416c1f795f6ddba1c2d1f760c9d9b515360ef944babe3eea352)
+output1= 99*G+2*H:	Commitment(0878992a66a47907eefad338908cd0a44941aa4219706a2c9d0de2fa0559863eaa)
+output2= 42*G+1*H:	Commitment(091c1f29a819b7d3fde56f425692e9cb9a6682ae412a1a1019b3261da6439371e6)
+	sum last2:	Commitment(092a3de3fe9d03f3da17b6ad335b2d508c64c342176c42fc0f14e2c391b00fff60)
+test pedersen::tests::test_pedersen_demo_safe_output ... ok
+
+```
+
+Now, Bob owned _output2_ is safe because only he knows the secret _28_.
