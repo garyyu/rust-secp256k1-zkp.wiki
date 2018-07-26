@@ -40,7 +40,20 @@ $ git clone https://github.com/garyyu/rust-secp256k1-zkp.git
 $ cd rust-secp256k1-zkp
 $ cargo test test_show_g_and_h -- --nocapture
 ```
-The outputs will be:
+The code and the run outputs:
+```Rust
+	#[test]
+	fn test_show_g_and_h() {
+
+		println!("G:\n\tX={:02x?}\n\tY={:02x?}\nH:\n\t{:02x?}",
+                 SecretKey(constants::GENERATOR_X),
+                 SecretKey(constants::GENERATOR_Y),
+                 Commitment(constants::GENERATOR_H),
+		);
+	}
+
+```
+
 ```
 running 1 test
 G:
@@ -54,7 +67,26 @@ test pedersen::tests::test_show_g_and_h ... ok
 ## More Interesting Demos
 Now, let's do some more interesting demos.
 
-First one, what will _Pedersen Commitment_ `r*G + v*H` look like if _r=0_ and _v=1,2,3..._?
+**First one**, what will _Pedersen Commitment_ `r*G + v*H` look like if _r=0_ and _v=1,2,3..._?
+
+```Rust
+	#[test]
+	fn test_pedersen_zero_r() {
+
+		fn commit(value: u64) -> Commitment {
+			let secp = Secp256k1::with_caps(ContextFlag::Commit);
+			let blinding = ZERO_KEY;
+			secp.commit(value, blinding).unwrap()
+		}
+
+		println!("0*G+1*H:\t{:?}\n0*G+2*H:\t{:?}\n0*G+3*H:\t{:?}",
+				 commit(1),
+				 commit(2),
+				 commit(3),
+		);
+	}
+```
+
 ```
 $ cargo test test_pedersen_zero_r -- --nocapture
 
@@ -65,4 +97,50 @@ running 1 test
 test pedersen::tests::test_pedersen_zero_r ... ok
 ```
 
- 
+**Second one**, if an _input_ commitment is `113*G + 3*H`, and it connects to two _output_ commitment: `71*G + 2*H` and `42*G + 1*H`, that means these 2 outputs _spent_ that 1 input, does the _input_ equal to sum of _outputs_?
+
+```Rust
+	#[test]
+	fn test_pedersen_demo_sum() {
+		let secp = Secp256k1::with_caps(ContextFlag::Commit);
+
+		fn commit(value: u64, blinding: SecretKey) -> Commitment {
+			let secp = Secp256k1::with_caps(ContextFlag::Commit);
+			secp.commit(value, blinding).unwrap()
+		}
+
+		let mut r1 = SecretKey([0;32]);
+		let mut r2 = SecretKey([0;32]);
+		let mut r3 = SecretKey([0;32]);
+
+		r1.0[31] = 113;
+		r2.0[31] = 71;
+		r3.0[31] = 42;
+
+		let commit_1 = commit(3, r1);
+		let commit_2 = commit(2, r2);
+		let commit_3 = commit(1, r3);
+
+		let sum23 = secp.commit_sum(vec![commit_2, commit_3], vec![]).unwrap();
+
+		println!("113*G+3*H:\t{:?}\n 71*G+2*H:\t{:?}\n 42*G+1*H:\t{:?}\nsum last2:\t{:?}",
+				 commit_1,
+				 commit_2,
+				 commit_3,
+				 sum23,
+		);
+	}
+```
+
+```
+$ cargo test test_pedersen_demo_sum -- --nocapture
+
+running 1 test
+113*G+3*H:	Commitment(0955e54cd28baa1416c1f795f6ddba1c2d1f760c9d9b515360ef944babe3eea352)
+ 71*G+2*H:	Commitment(09a5fef4c5c7c61680c032898283035959dd1019ed2fb7a8000e27b4aab9d7cda4)
+ 42*G+1*H:	Commitment(091c1f29a819b7d3fde56f425692e9cb9a6682ae412a1a1019b3261da6439371e6)
+sum last2:	Commitment(0955e54cd28baa1416c1f795f6ddba1c2d1f760c9d9b515360ef944babe3eea352)
+test pedersen::tests::test_pedersen_demo_sum ... ok
+```
+As we see, indeed _input_ = _output1_ + _output2_.
+
