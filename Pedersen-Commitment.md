@@ -342,4 +342,4 @@ Still with above use case, How to prove nobody can spend this _output1_ except B
 
 Now let's do a demo about a hacker trying to spend this _output1_ without Bob's private key _28_.
 
-
+Suppose hacker use _output1_ as his input to send Carol 1 coin:
