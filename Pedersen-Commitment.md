@@ -1,27 +1,50 @@
+## Definition
+
 A value in a transaction can then be expressed as:
 
     r*G + v*H
 
 Where:
 
-* _r_ is a private key used as a blinding factor, _G_ is an elliptic curve and
+* _r_ is a private key used as a blinding factor, _G_ is an **Elliptic Curve** (in the remaining part, we will use abbreviation **EC** for it) and
   their product `r*G` is the public key for _r_ on _G_.
-* _v_ is the value of an input or output and _H_ is another elliptic curve.
+* _v_ is the value of an input or output and _H_ is another EC.
 
-Neither _v_ nor _r_ can be deduced, leveraging the fundamental properties of Elliptic
-Curve Cryptography. `r*G + v*H` is called a _Pedersen Commitment_.
+Neither _v_ nor _r_ can be deduced, leveraging the fundamental properties of EC Cryptography. `r*G + v*H` is called a _Pedersen Commitment_.
 
-Let's take a look at what's the exact value of G and H (in Grin project):
-* `G` definition is [here](https://github.com/garyyu/rust-secp256k1-zkp/blob/9a12a206c79a7fe22c15beac279e58c99784b0f8/src/constants.rs#L73-L87)
-* `H` definition is [here](https://github.com/garyyu/rust-secp256k1-zkp/blob/9a12a206c79a7fe22c15beac279e58c99784b0f8/src/constants.rs#L89-L96)
+## EC Parameters
+
+Let's take a look at what's the exact value of _G_ and _H_ (in this _rust-secp256k1-zkp_ library):
+* _G_ definition is [here](https://github.com/garyyu/rust-secp256k1-zkp/blob/9a12a206c79a7fe22c15beac279e58c99784b0f8/src/constants.rs#L73-L87), and the **compressed form** of _G_ at [here](https://github.com/garyyu/rust-secp256k1-zkp/blob/master/src/constants.rs#L89-L96)
+* _H_ definition is [here](https://github.com/garyyu/rust-secp256k1-zkp/blob/9a12a206c79a7fe22c15beac279e58c99784b0f8/src/constants.rs#L89-L96) in compressed form.
 
 **Note**:
  
-A elliptic curve defined as follows: 
+* An EC defined as follows: 
 
     {(x,y)∈ℝ^2 | y^2=x^3+ax+b, 4a^3+27b^2≠0} ∪ {0} 
-We denote our point at infinity with the symbol 0 (zero) - a [point at infinity](https://en.wikipedia.org/wiki/Point_at_infinity) (also known as ideal point) is also part of the curve. So we know a point in elliptic curve has (X,Y) coordinates, that's why we see `GENERATOR_X` and `GENERATOR_Y` in above links, which are X and Y coordinate of the generator `G`.
 
-And let's check it by run a `Rust` test:
+We denote our point at infinity with the symbol 0 (zero) - a [point at infinity](https://en.wikipedia.org/wiki/Point_at_infinity) (also known as ideal point) is also part of the curve. So we know a point in elliptic curve has (_X,_Y) coordinates, that's why we see _GENERATOR_X_ and _GENERATOR_Y_ in above links, which are X and Y coordinate of the generator _G_.
 
+* According to [Bitcoin WiKi](https://en.bitcoin.it/wiki/Secp256k1), above EC base point _G_ is same as Bitcoin.
 
+* About **compressed form** of EC point. The EC point (_X_, _Y_) serialization is _04_+_X_+_Y_ as uncompressed, and (_02_+_X_ as compressed if _Y_ is even), and (_03_+_X_ as compressed if _Y_ is odd).
+
+## Run Code to Check
+
+Let's check it by run a _Rust_ test:
+```
+$ git clone https://github.com/garyyu/rust-secp256k1-zkp.git
+$ cd rust-secp256k1-zkp
+$ cargo test test_show_g_and_h -- --nocapture
+```
+The outputs will be:
+```
+running 1 test
+G:
+	X=SecretKey(79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798)
+	Y=SecretKey(483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8)
+H:
+	Commitment(1150929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0)
+test pedersen::tests::test_show_g_and_h ... ok
+```
