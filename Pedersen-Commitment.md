@@ -40,7 +40,12 @@ $ git clone https://github.com/garyyu/rust-secp256k1-zkp.git
 $ cd rust-secp256k1-zkp
 $ cargo test test_show_g_and_h -- --nocapture
 ```
-The code and the run outputs:
+<details>
+  <summary>Source Code</summary>
+  Click to expand
+  <p>
+<!-- the above p cannot start right at the beginning of the line and is mandatory for everything else to work -->
+
 ```Rust
 	#[test]
 	fn test_show_g_and_h() {
@@ -53,6 +58,8 @@ The code and the run outputs:
 	}
 
 ```
+</p></details>
+Running result:
 
 ```
 running 1 test
@@ -69,6 +76,11 @@ Now, let's do some more interesting demos.
 
 ### First Demo
 What will _Pedersen Commitment_ `r*G + v*H` look like if _r=0_ and _v=1,2,3..._?
+<details>
+  <summary>Source Code</summary>
+  Click to expand
+  <p>
+<!-- the above p cannot start right at the beginning of the line and is mandatory for everything else to work -->
 
 ```Rust
 	#[test]
@@ -88,6 +100,9 @@ What will _Pedersen Commitment_ `r*G + v*H` look like if _r=0_ and _v=1,2,3..._?
 	}
 ```
 
+</p></details>
+Running result:
+
 ```
 $ cargo test test_pedersen_zero_r -- --nocapture
 
@@ -100,6 +115,12 @@ test pedersen::tests::test_pedersen_zero_r ... ok
 
 ### Second Demo
 If an _input_ commitment is `113*G + 3*H`, and it connects to two _output_ commitment: `71*G + 2*H` and `42*G + 1*H`, that means these 2 outputs _spent_ that 1 input, does the _input_ equal to sum of _outputs_? Suppose this is a case that Alice has 3 coins and give Bob 2 coins and get 1 coin as change.
+
+<details>
+  <summary>Source Code</summary>
+  Click to expand
+  <p>
+<!-- the above p cannot start right at the beginning of the line and is mandatory for everything else to work -->
 
 ```Rust
 	#[test]
@@ -134,6 +155,10 @@ If an _input_ commitment is `113*G + 3*H`, and it connects to two _output_ commi
 	}
 ```
 
+</p></details>
+
+Running result:
+
 ```
 $ cargo test test_pedersen_demo_sum -- --nocapture
 
@@ -150,6 +175,12 @@ As we see, indeed _input_ = _output1_ + _output2_, 1st line `113*G+3*H` result i
 Still use above case Alice has 3 coins and give Bob 2 coins and get 1 coin as change. In above demo, Alice can easily deduce the private key of the _output_ which Bob got, _**71**_, because Alice can do a simple arithmetic: _**113-42=71**_. So, Bob's money is not safe now, Alice can steal it at any time as she want. If Bob want to set a private key on his owned output which only himself know the key, how to do?
 
 For example, Bob pick a private key _28_ for his owned output.
+
+<details>
+  <summary>Source Code</summary>
+  Click to expand
+  <p>
+<!-- the above p cannot start right at the beginning of the line and is mandatory for everything else to work -->
 
 ```Rust
 	#[test]
@@ -189,6 +220,10 @@ For example, Bob pick a private key _28_ for his owned output.
 	}
 ```
 
+</p></details>
+
+Running result:
+
 ```
 $ cargo test test_pedersen_demo_safe_output -- --nocapture
 
@@ -212,8 +247,10 @@ Let's add a _signature_:
 
 <details>
   <summary>Source Code</summary>
+  Click to expand
   <p>
 <!-- the above p cannot start right at the beginning of the line and is mandatory for everything else to work -->
+
 ```Rust
 	#[test]
 	fn test_pedersen_demo_sign_for_output() {
@@ -279,7 +316,9 @@ Let's add a _signature_:
 ```
 
 </p></details>
+
 Running Result:
+
 ```
 $ cargo test test_pedersen_demo_sign_for_output -- --nocapture
 
