@@ -67,7 +67,6 @@ G:
 	Y=SecretKey(483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8)
 H:
 	Commitment(1150929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0)
-test pedersen::tests::test_show_g_and_h ... ok
 ```
 
 ## More Interesting Demos
@@ -108,7 +107,6 @@ running 1 test
 0*G+1*H:	Commitment(0950929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0)
 0*G+2*H:	Commitment(08fad265e0a0178418d006e247204bcf42edb6b92188074c9134704c8686eed37a)
 0*G+3*H:	Commitment(085ef47fcde840a435e831bbb711d466fc1ee160da3e15437c6c469a3a40daacaa)
-test pedersen::tests::test_pedersen_zero_r ... ok
 ```
 
 ### Second Demo
@@ -164,7 +162,6 @@ running 1 test
  71*G+2*H:	Commitment(09a5fef4c5c7c61680c032898283035959dd1019ed2fb7a8000e27b4aab9d7cda4)
  42*G+1*H:	Commitment(091c1f29a819b7d3fde56f425692e9cb9a6682ae412a1a1019b3261da6439371e6)
 sum last2:	Commitment(0955e54cd28baa1416c1f795f6ddba1c2d1f760c9d9b515360ef944babe3eea352)
-test pedersen::tests::test_pedersen_demo_sum ... ok
 ```
 As we see, indeed _input_ = _output1_ + _output2_, 1st line `113*G+3*H` result is same as 4th line sum result.
 
@@ -328,7 +325,6 @@ msg:	Message(33c3573acbb115e81ad93d2803db39ebadd13d029c1142a871ea42375dcc1294)
 public key:	PublicKey(6879f904f9669ac34d34eba66d53316b823cdcd5646ffaa7708a23b7d767eb55c8e33b492f9f68d02d05951cce3b9740852504f48b711e0b4081b5b2476a917d)
 Signature:	Signature(b1eda76345c3d344394076bde99045f749c8db727bc2048d66e965db45489d2c9f75e30ede6061394233abd82d30af032d29d10bc2b361783a3f395825bd6005)
 Signature verify OK
-test pedersen::tests::test_pedersen_demo_sign_for_output ... ok
 ```
 
 The above signature has the term `transaction kernel` in Mimblewimble protocol. A `transaction kernel` just need 3 parts:
