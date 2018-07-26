@@ -50,3 +50,19 @@ H:
 	Commitment(1150929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0)
 test pedersen::tests::test_show_g_and_h ... ok
 ```
+
+## More Interesting Demos
+Now, let's do some more interesting demos.
+
+First one, what will _Pedersen Commitment_ `r*G + v*H` look like if _r=0_ and _v=1,2,3..._?
+```
+$ cargo test test_pedersen_zero_r -- --nocapture
+
+running 1 test
+0*G+1*H:	Commitment(0950929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0)
+0*G+2*H:	Commitment(08fad265e0a0178418d006e247204bcf42edb6b92188074c9134704c8686eed37a)
+0*G+3*H:	Commitment(085ef47fcde840a435e831bbb711d466fc1ee160da3e15437c6c469a3a40daacaa)
+test pedersen::tests::test_pedersen_zero_r ... ok
+```
+
+ 
