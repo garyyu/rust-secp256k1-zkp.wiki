@@ -331,4 +331,10 @@ Signature verify OK
 test pedersen::tests::test_pedersen_demo_sign_for_output ... ok
 ```
 
+The above signature has the term `transaction kernel` in Mimblewimble protocol. A `transaction kernel` just need 3 parts:
+* message
+* excess (it's a _pedersen commitment_, also a _public key_)
+* signature
+
+By the way, the [Grin](https://github.com/mimblewimble/grin) project use _fee_ as the message, but here use a random number for message just for demo.
 
