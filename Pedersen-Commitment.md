@@ -26,7 +26,7 @@ Let's take a look at what's the exact value of _G_ and _H_ (in this _rust-secp25
 
     {(x,y)∈ℝ^2 | y^2=x^3+ax+b, 4a^3+27b^2≠0} ∪ {0} 
 
-We denote our point at infinity with the symbol 0 (zero) - a [point at infinity](https://en.wikipedia.org/wiki/Point_at_infinity) (also known as ideal point) is also part of the curve. So we know a point in elliptic curve has (_X,_Y) coordinates, that's why we see _GENERATOR_X_ and _GENERATOR_Y_ in above links, which are X and Y coordinate of the generator _G_.
+We denote our [point at infinity](https://en.wikipedia.org/wiki/Point_at_infinity) with the symbol 0 (zero). So a point in EC has (_X_,_Y_) coordinates, that's why we see _GENERATOR_X_ and _GENERATOR_Y_ in above links, which are X and Y coordinate of the generator _G_.
 
 * According to [Bitcoin WiKi](https://en.bitcoin.it/wiki/Secp256k1), above EC base point _G_ is same as Bitcoin.
 
