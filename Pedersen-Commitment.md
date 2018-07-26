@@ -1,6 +1,6 @@
 ## Definition
 
-A value in a transaction can then be expressed as:
+A _Pedersen Commitment_ can be expressed as:
 
     r*G + v*H
 
@@ -10,7 +10,9 @@ Where:
   their product `r*G` is the public key for _r_ on _G_.
 * _v_ is the value of an input or output and _H_ is another EC.
 
-Neither _v_ nor _r_ can be deduced, leveraging the fundamental properties of EC Cryptography. `r*G + v*H` is called a _Pedersen Commitment_.
+Neither _v_ nor _r_ can be deduced, leveraging the fundamental properties of EC Cryptography. 
+
+In the privacy transaction design, any value in a transaction will be expressed as a _Pedersen Commitment_, to obscure the values of the transaction, and then nobody can deduce the real values from the public chain database (i.e Blockchain). 
 
 ## EC Parameters
 
