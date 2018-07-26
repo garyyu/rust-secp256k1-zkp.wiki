@@ -147,7 +147,7 @@ test pedersen::tests::test_pedersen_demo_sum ... ok
 As we see, indeed _input_ = _output1_ + _output2_, 1st line `113*G+3*H` result is same as 4th line sum result.
 
 ### Third Demo
-Still use above case Alice has 3 coins and give Bob 2 coins and get 1 coin as change. In above demo, Alice can easily deduce the private key of the _output_ which Bob got, _**71**_, because Alice can do a simple arithmetic: _**113-42=71**_. If Bob want to set a private key on his owned output which only himself know the key, how to do?
+Still use above case Alice has 3 coins and give Bob 2 coins and get 1 coin as change. In above demo, Alice can easily deduce the private key of the _output_ which Bob got, _**71**_, because Alice can do a simple arithmetic: _**113-42=71**_. So, Bob's money is not safe now, Alice can steal it at any time as she want. If Bob want to set a private key on his owned output which only himself know the key, how to do?
 
 For example, Bob pick a private key _28_ for his owned output.
 
