@@ -169,7 +169,7 @@ test pedersen::tests::test_pedersen_demo_sum ... ok
 As we see, indeed _input_ = _output1_ + _output2_, 1st line `113*G+3*H` result is same as 4th line sum result.
 
 ### Third Demo
-Still use above case Alice has 3 coins and give Bob 2 coins and get 1 coin as change. In above demo, Alice can easily deduce the private key of the _output_ which Bob got, _**71**_, because Alice can do a simple arithmetic: _**113-42=71**_. So, Bob's money is not safe now, Alice can steal it at any time as she want. If Bob want to set a private key on his owned output which only himself know the key, how to do?
+Still with above case Alice has 3 coins and give Bob 2 coins and get 1 coin as change. In above demo, Alice can easily deduce the private key of the _output_ which Bob got, _**71**_, because Alice can do a simple arithmetic: _**113-42=71**_. So, Bob's money is not safe now, Alice can steal it at any time as she want. If Bob want to set a private key on his owned output which only himself know the key, how to do?
 
 For example, Bob pick a private key _28_ for his owned output.
 
@@ -235,7 +235,7 @@ output2= 42*G+1*H:	Commitment(091c1f29a819b7d3fde56f425692e9cb9a6682ae412a1a1019
 Now, Bob owned _output1_ is safe because only he knows the secret _28_. On last line we see _excess_ which is the total sum of _outputs_ - sum of _inputs_, in this example, this _excess_ = (`99*G+2*H` + `42*G+1*H`) - (`113*G+3*H`) = `28*G + 0*H`. _excess_ is a _public key_ iff the second part of _pedersen commitment_ is `0*H` (i.e. v=0).
 
 ### Fourth Demo
-Still use above use case, now since Bob owned _output1_ is safe, how can Bob spend this money? (i.e. use this _output1_ as his input in a new transaction).
+Still with above use case, now since Bob owned _output1_ is safe, how can Bob spend this money? (i.e. use this _output1_ as his input in a new transaction).
 
 So, to prove Bob has the key (i.e. _28_) of this _output1_, we must let Bob leave a _signature_ into above transaction. How to do that? 
 
@@ -337,4 +337,13 @@ The above signature has the term `transaction kernel` in Mimblewimble protocol. 
 * signature
 
 By the way, the [Grin](https://github.com/mimblewimble/grin) project use _fee_ as the message, but here use a random number for message just for demo.
+
+In this way, Bob insert his signature into above transaction, then in the whole world, only he can spend this _output1_.
+
+
+### Fifth Demo
+Still with above use case, How to prove nobody can spend this _output1_ except Bob?
+
+Now let's do a demo about a hacker trying to spend this _output1_ without Bob's private key _28_.
+
 
