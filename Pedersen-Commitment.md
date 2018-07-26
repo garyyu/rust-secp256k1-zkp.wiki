@@ -41,8 +41,7 @@ $ cd rust-secp256k1-zkp
 $ cargo test test_show_g_and_h -- --nocapture
 ```
 <details>
-  <summary>Source Code</summary>
-  Click to expand
+  <summary>Source Code (Click to expand)</summary>
   <p>
 <!-- the above p cannot start right at the beginning of the line and is mandatory for everything else to work -->
 
@@ -77,8 +76,7 @@ Now, let's do some more interesting demos.
 ### First Demo
 What will _Pedersen Commitment_ `r*G + v*H` look like if _r=0_ and _v=1,2,3..._?
 <details>
-  <summary>Source Code</summary>
-  Click to expand
+  <summary>Source Code (Click to expand)</summary>
   <p>
 <!-- the above p cannot start right at the beginning of the line and is mandatory for everything else to work -->
 
@@ -117,8 +115,7 @@ test pedersen::tests::test_pedersen_zero_r ... ok
 If an _input_ commitment is `113*G + 3*H`, and it connects to two _output_ commitment: `71*G + 2*H` and `42*G + 1*H`, that means these 2 outputs _spent_ that 1 input, does the _input_ equal to sum of _outputs_? Suppose this is a case that Alice has 3 coins and give Bob 2 coins and get 1 coin as change.
 
 <details>
-  <summary>Source Code</summary>
-  Click to expand
+  <summary>Source Code (Click to expand)</summary>
   <p>
 <!-- the above p cannot start right at the beginning of the line and is mandatory for everything else to work -->
 
@@ -177,8 +174,7 @@ Still use above case Alice has 3 coins and give Bob 2 coins and get 1 coin as ch
 For example, Bob pick a private key _28_ for his owned output.
 
 <details>
-  <summary>Source Code</summary>
-  Click to expand
+  <summary>Source Code (Click to expand)</summary>
   <p>
 <!-- the above p cannot start right at the beginning of the line and is mandatory for everything else to work -->
 
@@ -246,8 +242,7 @@ So, to prove Bob has the key (i.e. _28_) of this _output1_, we must let Bob leav
 Let's add a _signature_:
 
 <details>
-  <summary>Source Code</summary>
-  Click to expand
+  <summary>Source Code (Click to expand)</summary>
   <p>
 <!-- the above p cannot start right at the beginning of the line and is mandatory for everything else to work -->
 
