@@ -439,7 +439,9 @@ In this way, Bob insert his signature into above transaction, then Bob's easy to
 
 **Note**: Signature has another purpose: for wallet security communication in the transaction mutual cooperation procedure. We will discuss the detail in a special chapter about it.  
 
-**Question**: Why this _transaction kernel_ is not needed to be bound with _output_ commitment? As we know, one of the most excellent Mimblewimble feature is the _compressed blockchain history_, that means a lot of _transaction cut-through_ (about this _cut-through_, we will have another chapter to discuss the detail of it).
+**Question**: Why this _transaction kernel_ is not needed to be bound with _output_ commitment?
+1. To validate a transaction, we need the _signature_ in the _transaction kernel_ to verify the ownership.
+2. As we know, one of the most excellent Mimblewimble feature is the _compressed blockchain history_, that means a lot of _transaction cut-through_ (about this _cut-through_, we will have another chapter to discuss the detail of it).
 
 **Answer**:
 * Because we already include the _public key_ into the _transaction kernel_. Without _transaction_'s other info such as _inputs_ and _outputs_, we still can verify the signature in _transaction kernel_.
