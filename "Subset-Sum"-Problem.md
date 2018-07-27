@@ -22,7 +22,21 @@ $ cargo build --release
 ```
 
 ### Solution Demo
-If an _input_ commitment is `113*G + 3*H`, and it connects to two _output_ commitment: `71*G + 2*H` and `42*G + 1*H`, that means these 2 outputs _spent_ that 1 input, does the _input_ equal to sum of _outputs_? Suppose this is a case that Alice has 3 coins and give Bob 2 coins and get 1 coin as change.
+Suppose there is a transaction that Alice has 3 coins and give Bob 2 coins and get 1 coin as change. For example:
+1. `113*G+3*H` is the _input_ commitment of this transaction, which was the _UTXO_(_Unspent Transaction Output_) of Alice before this transaction, so Alice know privacy informations of this commitment: _r=113_ and _v=3_.
+2. `42*G+1*H` is the change _output_ commitment, since in this example Alice only send Bob 2 coins and has 1 coin change return in this transaction.
+3. `71` is the simple arithmetic result from `113-42=71`, only Alice know these two values (`113` and `42`). To create this transaction, Alice must tell Bob this total blinding factor `71`: r-value of change minus r-values of inputs.
+4. `99*G+2*H` is the _output_ commitment of Bob, this commitment becomes Bob's _UTXO_ and Bob is the only owner of this _UTXO_. The value `99` is the simple arithmetic result from `71+28=99`, and `71` is known for Bob just because Alice tell him, `28` is Bob chosen private key and Bob himself surely know it.
+
+(The following steps are different parts from _Confidential Transaction_ [[third demo|Confidential-Transaction#third-demo]])
+5. For solving "Subset-Sum" problem, Bob split his private key _28_ into 2 part: _k1=13_ and _k2=15_.
+6. When Bob do the signature, he use _k1_(`13`) as private key instead of _k1+k2_(`28`).
+7. Instead of using `28*G` as the _excess_ to publish together with the signature and message, Bob use `k1*G`(i.e. `13*G`) as the _excess_.
+8. Finally, in published _Transaction Kernel_, there're 3 parts:
+   * message (same as [[third demo|Confidential-Transaction#third-demo]])
+   * excess (`13*G`, i.e. `k1*G`)
+   * signature (by private key `13`)
+9. _Input_ commitment and _outputs_ commitment are same as [[third demo|Confidential-Transaction#third-demo]].
 
 <details>
   <summary>Source Code (Click to expand)</summary>
@@ -149,6 +163,7 @@ If an _input_ commitment is `113*G + 3*H`, and it connects to two _output_ commi
 		}
 	}
 ```
+</p></details>
 
 And here is the running result:
 
@@ -168,6 +183,7 @@ Signature verify OK
 "subset sum" verify OK:	output1+output2 = input+excess
 
 "Subset Sum" Problem Fixing...
+
   input=113*G+3*H:	Commitment(0955e54cd28baa1416c1f795f6ddba1c2d1f760c9d9b515360ef944babe3eea352)
 output1= 99*G+2*H:	Commitment(0878992a66a47907eefad338908cd0a44941aa4219706a2c9d0de2fa0559863eaa)
 output2= 42*G+1*H:	Commitment(091c1f29a819b7d3fde56f425692e9cb9a6682ae412a1a1019b3261da6439371e6)
