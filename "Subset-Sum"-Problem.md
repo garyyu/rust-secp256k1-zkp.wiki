@@ -29,6 +29,7 @@ Suppose there is a transaction that Alice has 3 coins and give Bob 2 coins and g
 4. `99*G+2*H` is the _output_ commitment of Bob, this commitment becomes Bob's _UTXO_ and Bob is the only owner of this _UTXO_. The value `99` is the simple arithmetic result from `71+28=99`, and `71` is known for Bob just because Alice tell him, `28` is Bob chosen private key and Bob himself surely know it.
 
 (The following steps are different parts from _Confidential Transaction_ [[third demo|Confidential-Transaction#third-demo]])
+
 5. For solving "Subset-Sum" problem, Bob split his private key _28_ into 2 part: _k1=13_ and _k2=15_.
 6. When Bob do the signature, he use _k1_(`13`) as private key instead of _k1+k2_(`28`).
 7. Instead of using `28*G` as the _excess_ to publish together with the signature and message, Bob use `k1*G`(i.e. `13*G`) as the _excess_.
@@ -164,6 +165,7 @@ Suppose there is a transaction that Alice has 3 coins and give Bob 2 coins and g
 	}
 ```
 </p></details>
+
 
 And here is the running result:
 
