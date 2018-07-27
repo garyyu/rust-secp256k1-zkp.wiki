@@ -1,5 +1,14 @@
 Confidential Transaction
 
+## Run Code to Check
+
+Let's check it by run a _Rust_ test:
+```
+$ git clone https://github.com/garyyu/rust-secp256k1-zkp.git
+$ cd rust-secp256k1-zkp
+$ cargo build --release
+```
+Then we're ready to go to the following demos.
 
 ### First Demo
 If an _input_ commitment is `113*G + 3*H`, and it connects to two _output_ commitment: `71*G + 2*H` and `42*G + 1*H`, that means these 2 outputs _spent_ that 1 input, does the _input_ equal to sum of _outputs_? Suppose this is a case that Alice has 3 coins and give Bob 2 coins and get 1 coin as change.
