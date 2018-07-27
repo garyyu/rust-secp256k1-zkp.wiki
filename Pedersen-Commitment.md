@@ -383,7 +383,7 @@ Signature:	Signature(b1eda76345c3d344394076bde99045f749c8db727bc2048d66e965db454
 Signature verify OK
 ```
 
-**Note**: The _Public Key_ and _Signature_ showed above is specially in _Big Endian_ format, for the reason of the lib developing history, these didn't follow the _Little Endian_ rule we defined in the beginning. So, as you can see, the _Public Key_ above is in the reverse order of _excess_ for its first 32 bytes (coordinate _X_).
+**Note**: The _Public Key_ and _Signature_ showed above is specially in _Big Endian_ format, for the reason of the lib developing history, these didn't follow the _Little Endian_ rule we defined in the beginning. So, as you can see, the _Public Key_ above is in the reverse order of _excess_ for its first 32 bytes (coordinate _X_), that means above _Public Key_ and _excess_ are same thing but in different form (one in _(X,Y)_ coordinate form and another in compressed form).
 
 The above signature has the term `transaction kernel` in Mimblewimble protocol. A `transaction kernel` just need 3 parts:
 * message
