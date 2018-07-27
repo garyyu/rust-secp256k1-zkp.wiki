@@ -220,7 +220,14 @@ running 1 test
  42*G+1*H:	Commitment(091c1f29a819b7d3fde56f425692e9cb9a6682ae412a1a1019b3261da6439371e6)
 sum last2:	Commitment(0955e54cd28baa1416c1f795f6ddba1c2d1f760c9d9b515360ef944babe3eea352)
 ```
+
+#### Explain
+* `113*G+3*H` is the _input_ commitment of this transaction, which was the _UTXO_(_Unspent Transaction Output_) of Alice before this transaction, so Alice know privacy informations of this commitment: _r=113_ and _v=3_. Except Alice nobody in the world know this privacy _r_.
+* `42*G+1*H` is the change _output_ commitment, since in this example Alice only send Bob 2 coins and has 1 coin change return in this transaction.
+* `71*G+2*H` is the _output_ commitment of Bob, this commitment will become Bob's _UTXO_ and Bob will be the only owner of this _UTXO_.
 As we see, indeed _input_ = _output1_ + _output2_, 1st line `113*G+3*H` result is same as 4th line sum result.
+
+But problem rise here! if transaction goes in this way, Bob is not the ONLY guy who knows the privacy _r_ of _pedersen commitment_ `71*G+2*H`, the sender Alice also knows. Let's discuss it in next demo.
 
 ### Third Demo
 Still with above case Alice has 3 coins and give Bob 2 coins and get 1 coin as change. In above demo, Alice can easily deduce the private key of the _output_ which Bob got, _**71**_, because Alice can do a simple arithmetic: _**113-42=71**_. So, Bob's money is not safe now, Alice can steal it at any time as she want. If Bob want to set a private key on his owned output which only himself know the key, how to do?
@@ -285,8 +292,21 @@ output2= 42*G+1*H:	Commitment(091c1f29a819b7d3fde56f425692e9cb9a6682ae412a1a1019
 	excess :	Commitment(0955eb67d7b7238a70a7fa6f64d5dc3c826b31536da6eb344dc39a66f904f97968)
 
 ```
+#### Explain
+1. `113*G+3*H` is the _input_ commitment of this transaction, which was the _UTXO_(_Unspent Transaction Output_) of Alice before this transaction, so Alice know privacy informations of this commitment: _r=113_ and _v=3_.
+2. `42*G+1*H` is the change _output_ commitment, since in this example Alice only send Bob 2 coins and has 1 coin change return in this transaction.
+3. `71` is the simple arithmetic result from `113-42=71`, but in the whole world only Alice know these two values (`113` and `42`), remember? Neither `v` nor `r` can be deduced from _pedersen commitment_ `r*G + v*H`. To create this transaction, Alice must tell this value `71` to Bob.
+4. `99*G+2*H` is the _output_ commitment of Bob, this commitment will become Bob's _UTXO_ and Bob will be the only owner of this _UTXO_. The value `99` is the simple arithmetic result from `71+28=99`, and `71` is known for Bob just because Alice tell him, `28` is Bob's privacy but Bob himself surely know it.
+
+**Note**
+
+The **step 3** above is the one which brings a most important limitation on _privacy transaction_: **_privacy transaction_ must be a _mutual cooperation procedure_**. Because sender must tell recipient what's the intermediate _r_ (_input_ commitment _r_ minus change _output_ commitment _r_) and what's the exact _v_. We will discuss more about it in a special chapter.
 
 Now, Bob owned _output1_ is safe because only he knows the secret _28_. On last line we see _excess_ which is the total sum of _outputs_ - sum of _inputs_, in this example, this _excess_ = (`99*G+2*H` + `42*G+1*H`) - (`113*G+3*H`) = `28*G + 0*H`. _excess_ is a _public key_ iff the second part of _pedersen commitment_ is `0*H` (i.e. v=0).
+
+Question: Does Bob need keep the secret _71_ together with _28_? or just the sum _99_? since the final _output_ commitment use _r=99_.
+
+
 
 ### Fourth Demo
 Still with above use case, now since Bob owned _output1_ is safe, how can Bob spend this money? (i.e. use this _output1_ as his input in a new transaction).
