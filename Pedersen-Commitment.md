@@ -16,7 +16,7 @@ In the privacy transaction design, any value in a transaction will be expressed 
 
 ## EC Parameters
 
-Let's take a look at what's the exact value of _G_ and _H_ (in this _rust-secp256k1-zkp_ library):
+Let's take a look at what's the exact value of _G_ and _H_ in _Pedersen Commitment_ formula (in this _rust-secp256k1-zkp_ library context):
 * _G_ definition: 
   * In _(X,Y)_ coordinates form as [reference code here](https://github.com/garyyu/rust-secp256k1-zkp/blob/master/src/constants.rs#L73-L87):
     * _X_: 79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798
