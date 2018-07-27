@@ -17,8 +17,8 @@ In the privacy transaction design, any value in a transaction will be expressed 
 ## EC Parameters
 
 Let's take a look at what's the exact value of _G_ and _H_ (in this _rust-secp256k1-zkp_ library):
-* _G_ definition is [here](https://github.com/garyyu/rust-secp256k1-zkp/blob/9a12a206c79a7fe22c15beac279e58c99784b0f8/src/constants.rs#L73-L87), and the **compressed form** of _G_ at [here](https://github.com/garyyu/rust-secp256k1-zkp/blob/master/src/constants.rs#L89-L96)
-* _H_ definition is [here](https://github.com/garyyu/rust-secp256k1-zkp/blob/9a12a206c79a7fe22c15beac279e58c99784b0f8/src/constants.rs#L89-L96) in compressed form.
+* _G_ definition is [here](https://github.com/garyyu/rust-secp256k1-zkp/blob/master/src/constants.rs#L73-L87), and the **compressed form** of _G_ at [here](https://github.com/garyyu/rust-secp256k1-zkp/blob/master/src/constants.rs#L89-L96)
+* _H_ definition is [here](https://github.com/garyyu/rust-secp256k1-zkp/blob/master/src/constants.rs#L98-L105) in compressed form.
 
 **Note**:
  
@@ -31,6 +31,10 @@ We denote our [point at infinity](https://en.wikipedia.org/wiki/Point_at_infinit
 * According to [Bitcoin WiKi](https://en.bitcoin.it/wiki/Secp256k1), above _EC_ base point _G_ is same as Bitcoin.
 
 * About **compressed form** of _EC_ point. The EC point (_X_, _Y_) serialization is _04_+_X_+_Y_ as uncompressed, and (_02_+_X_ as compressed if _Y_ is even), and (_03_+_X_ as compressed if _Y_ is odd).
+
+But, wait, why above links show the compressed form of _G_ and _H_ has _0x0a_ and _0x11_ as first byte? instead of _0x02_ or _0x03_.
+
+TBC
 
 ## Run Code to Check
 
@@ -68,6 +72,8 @@ G:
 H:
 	Commitment(1150929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0)
 ```
+
+**Note**: if no special note, the showed hexadecimal serialization in this wiki always in [**Little Endian**](https://en.wikipedia.org/wiki/Endianness) format, i.e. [**Most Significant Byte**](https://en.wikipedia.org/wiki/Bit_numbering#Most_significant_byte) is showed on left (first). 
 
 ## More Interesting Demos
 Now, let's do some more interesting demos.
@@ -107,6 +113,49 @@ running 1 test
 0*G+1*H:	Commitment(0950929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0)
 0*G+2*H:	Commitment(08fad265e0a0178418d006e247204bcf42edb6b92188074c9134704c8686eed37a)
 0*G+3*H:	Commitment(085ef47fcde840a435e831bbb711d466fc1ee160da3e15437c6c469a3a40daacaa)
+```
+
+And then, What will _Pedersen Commitment_ `r*G + v*H` look like if _v=0_ and _r=1,2,3..._?
+<details>
+  <summary>Source Code (Click to expand)</summary>
+  <p>
+<!-- the above p cannot start right at the beginning of the line and is mandatory for everything else to work -->
+
+```Rust
+	#[test]
+	fn test_pedersen_zero_v() {
+
+		fn commit(blinding: SecretKey) -> Commitment {
+			let secp = Secp256k1::with_caps(ContextFlag::Commit);
+			secp.commit(0, blinding).unwrap()
+		}
+
+		let mut r1 = SecretKey([0;32]);
+		let mut r2 = SecretKey([0;32]);
+		let mut r3 = SecretKey([0;32]);
+
+		r1.0[31] = 1;
+		r2.0[31] = 2;
+		r3.0[31] = 3;
+
+		println!("1*G+0*H:\t{:?}\n2*G+0*H:\t{:?}\n3*G+0*H:\t{:?}",
+				 commit(r1),
+				 commit(r2),
+				 commit(r3),
+		);
+	}
+```
+
+</p></details>
+Running result:
+
+```
+$ cargo test test_pedersen_zero_v -- --nocapture
+
+running 1 test
+1*G+0*H:	Commitment(0879be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798)
+2*G+0*H:	Commitment(08c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5)
+3*G+0*H:	Commitment(09f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9)
 ```
 
 ### Second Demo
