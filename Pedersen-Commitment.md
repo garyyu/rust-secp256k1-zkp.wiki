@@ -311,7 +311,11 @@ Answer:
 * _71_ is not needed anymore since transaction is done, so no need to keep it. And Bob can deduce it easily because _71=99-28_.
 
 ### Fourth Demo
-Still with above use case, How can Bob prove this money belongs to Bob?
+Still with above use case, Is this enough to keep Bob's _output_ commitment `99*G+2*H` safe in the public chain?
+
+No. In cryptography, Bob hold the private key of _28_, but he must sign something with this private key, and publish the signature together with the sign message and his public key (i.e.  _28*G_) on somewhere in this transaction, to prove he is the owner of this _output_. The message can be anything, even an empty string.
+
+And another question, How can Bob prove this money belongs to him?
 
 If Bob can spend this money, the word _spend_ here means use this _output1_ commitment `99*G+2*H` as the input in a new transaction (I will demo how to spend it in next demo), that definitely can prove Bob is the owner of this _output_. 
 
@@ -321,7 +325,7 @@ There exist a theorical method to prove this _output_ is owned by Bob, just prov
 
 But of course Bob will not do that! Revealing the privacy info of a _pedersen commitment_ will definitely lose this money because anyone who know it can spend this _output_.
 
-So, to prove Bob has the private key (i.e. _99_) of this _output1_, we must let Bob leave a _signature_ into above transaction with the transaction _excess_ as the public key and _28_ as the private key. 
+So, to prove Bob has the private key (i.e. _99_) of this _output1_, we also need signature. Bob can leave a _signature_ into above transaction with the transaction _excess_ as the public key and _28_ as the private key. 
 
 **Question**: Why not use _99_ as the private key for signature? which is the private key of that _output_ commitment.
 
@@ -587,4 +591,8 @@ Signature verify NOK
 * When we verify it by the _'public key'_ (the real _excess_, i.e. `101*G+0*H`), it will definitely fail (NOK as above demo) because Hacker sign it with _r=88_ instead of the correct _101_.
 
 Note that in practice, the blinding factor _r_ being a private key, it's an extremely large number with 256 bits. So it's impossible for hacker to guess it with exhaustive effort (brute force). Why? Because [brute-forcing a 256-bit key would cost about 10^44 times the GWP(Gross World Product).](https://crypto.stackexchange.com/q/1145/54007)
+
+In this same demo, if it's not a Hacker, but Bob himself who is spending this _output_ `99*G+2*H`, you can easily modify the line `let guess :u8 = 200;` to change `200` to the real private key _99_, then run it again, you will find the result output becomes `Signature verify OK`, that means Bob spend it successfully, Carol got the money.
+
+
 
