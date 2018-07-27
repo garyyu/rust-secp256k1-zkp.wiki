@@ -6,13 +6,14 @@ A _Pedersen Commitment_ can be expressed as:
 
 Where:
 
-* _r_ is a private key used as a blinding factor, _G_ is an _**Elliptic Curve**_ (in the remaining part, we will use abbreviation _**EC**_ for it) and
-  their product `r*G` is the public key for _r_ on _G_.
+* _r_ is a private key used as a **blinding factor**, _G_ is an _**Elliptic Curve**_ (in the remaining part, we will use abbreviation _**EC**_ for it) and their product `r*G` is the public key for _r_ on _G_.
 * _v_ is the value of an input or output and _H_ is another _EC_.
 
 Neither _v_ nor _r_ can be deduced, leveraging the fundamental properties of _EC_ Cryptography. 
 
-In the privacy transaction design, any value in a transaction will be expressed as a _Pedersen Commitment_, to obscure the values of the transaction, and then nobody can deduce the real values from the public chain database (i.e Blockchain). 
+In the [[confidential transaction|confidential-Transaction]] design, any value in a transaction will be expressed as a _Pedersen Commitment_, to obscure the values of the transaction, and then nobody can deduce the real values from the public chain database (i.e Blockchain).
+
+Because of `r`'s nice function to obscure the `v` of the transaction, `r` get a nice term name **blinding factor**.
 
 ## EC Parameters
 
@@ -165,3 +166,5 @@ running 1 test
 2*G+0*H:	Commitment(08c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5)
 3*G+0*H:	Commitment(09f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9)
 ```
+
+Now let's go the [[Confidential Transaction|Confidential-Transaction]] to see what magic things _Pedersen Commitment_ can bring!
