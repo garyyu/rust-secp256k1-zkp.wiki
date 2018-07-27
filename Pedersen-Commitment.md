@@ -19,13 +19,13 @@ In the privacy transaction design, any value in a transaction will be expressed 
 Let's take a look at what's the exact value of _G_ and _H_ (in this _rust-secp256k1-zkp_ library):
 * _G_ definition: 
   * In _(X,Y)_ coordinates form as [reference code here](https://github.com/garyyu/rust-secp256k1-zkp/blob/master/src/constants.rs#L73-L87):
-    * _X_: [79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798]
-    * _Y_: [483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8] 
+    * _X_: [_79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798_]
+    * _Y_: [_483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8_] 
   * In _compressed form_ as [reference code here](https://github.com/garyyu/rust-secp256k1-zkp/blob/master/src/constants.rs#L89-L96):
-    * [0a 79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798]
+    * [_0a 79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798_]
 * _H_ definition:
   * In _compressed form_ as [reference code here](https://github.com/garyyu/rust-secp256k1-zkp/blob/master/src/constants.rs#L98-L105):
-    * [11 50929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0]
+    * [_11 50929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0_]
 
 **Note**:
 
