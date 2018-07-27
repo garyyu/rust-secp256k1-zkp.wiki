@@ -449,3 +449,140 @@ Still with above use case, How to prove nobody can spend this _output1_ except B
 Now let's do a demo about a hacker trying to spend this _output1_ without Bob's private key _28_.
 
 Suppose hacker use _output1_ as his input to send Carol 1 coin:
+
+<details>
+  <summary>Source Code (Click to expand)</summary>
+  <p>
+<!-- the above p cannot start right at the beginning of the line and is mandatory for everything else to work -->
+
+```Rust
+	#[test]
+	fn test_pedersen_demo_try_spend_output_without_key() {
+		let secp = Secp256k1::with_caps(ContextFlag::Commit);
+
+		fn commit(value: u64, blinding: SecretKey) -> Commitment {
+			let secp = Secp256k1::with_caps(ContextFlag::Commit);
+			secp.commit(value, blinding).unwrap()
+		}
+
+		let mut r1 = SecretKey([0;32]);
+		let mut r2 = SecretKey([0;32]);
+		let mut r3 = SecretKey([0;32]);
+		let mut r4 = SecretKey([0;32]);
+
+		r1.0[31] = 113;
+		r2.0[31] = 71;
+		r3.0[31] = 42;
+		r4.0[31] = 28;
+
+		let input = commit(3, r1);
+		let output1 = commit(2, secp.blind_sum(vec![r2, r4], vec![]).unwrap());
+		let output2 = commit(1, r3);
+
+		let sum = secp.commit_sum(vec![output1, output2], vec![]).unwrap();
+
+		let excess = secp.commit_sum(vec![output1, output2], vec![input]).unwrap();
+
+		println!("  input=113*G+3*H:\t{:?}\noutput1= 99*G+2*H:\t{:?}\noutput2= 42*G+1*H:\t{:?}\n\toutputs sum:\t{:?}\n\texcess :\t{:?}",
+				 input,
+				 output1,
+				 output2,
+				 sum,
+				 excess,
+		);
+
+		println!("\n\n");
+
+		//-------- simulate a hacker try to spend an output without key and value -------//
+
+		// to spend an output, one must prove he/she know the secret and the value,
+		// otherwise like this...
+
+		// output1 is included in the existing blocks
+		let new_input = output1;
+
+		let mut new_r1 = SecretKey([0;32]);
+		let mut new_r2 = SecretKey([0;32]);
+		let mut new_r3 = SecretKey([0;32]);
+		let mut new_r4 = SecretKey([0;32]);
+
+		// hacker don't know the real 'r' of input,
+		// have to guess or through exhaustive effort (using brute force)
+		let guess :u8 = 200;
+		new_r1.0[31] = guess;
+		new_r2.0[31] = guess-15;	// = r1-r3
+		new_r3.0[31] = 15;	// suppose hacker choose 15 as his change output private key
+		new_r4.0[31] = 88;	// suppose the recipient choose 88 as his output private key
+
+		let new_output1 = commit(1, secp.blind_sum(vec![new_r2, new_r4], vec![]).unwrap());
+		let new_output2 = commit(1, new_r3);
+
+		let new_excess = secp.commit_sum(vec![new_output1, new_output2], vec![new_input]).unwrap();
+
+		println!("  input={}*G+2*H:\t{:?}\noutput1={}*G+1*H:\t{:?}\noutput2= 15*G+1*H:\t{:?}\n\texcess :\t{:?}",
+				 guess,
+				 new_input,
+				 new_r2.0[31] as u64 + new_r4.0[31] as u64,
+				 new_output1,
+				 new_output2,
+				 new_excess,
+		);
+
+		let mut msg = [0u8; 32];
+		thread_rng().fill_bytes(&mut msg);
+		let msg = Message::from_slice(&msg).unwrap();
+
+		let sig = secp.sign(&msg, &new_r4).unwrap();
+
+		let new_pubkey = new_excess.to_pubkey(&secp).unwrap();
+
+		println!("\nmsg:\t{:?}\npublic key:\t{:?}\nSignature:\t{:?}",
+				 msg,
+				 new_pubkey,
+				 sig,
+		);
+
+		// check that we can successfully verify the signature with the public key
+		if let Ok(_) = secp.verify(&msg, &sig, &new_pubkey) {
+			println!("Signature verify OK");
+		} else {
+			println!("Signature verify NOK");
+		}
+	}
+```
+
+</p></details>
+
+Running Result:
+
+```
+$ cargo test test_pedersen_demo_try_spend_output_without_key -- --nocapture
+
+running 1 test
+  input=113*G+3*H:	Commitment(0955e54cd28baa1416c1f795f6ddba1c2d1f760c9d9b515360ef944babe3eea352)
+output1= 99*G+2*H:	Commitment(0878992a66a47907eefad338908cd0a44941aa4219706a2c9d0de2fa0559863eaa)
+output2= 42*G+1*H:	Commitment(091c1f29a819b7d3fde56f425692e9cb9a6682ae412a1a1019b3261da6439371e6)
+	outputs sum:	Commitment(092a3de3fe9d03f3da17b6ad335b2d508c64c342176c42fc0f14e2c391b00fff60)
+	excess :	Commitment(0955eb67d7b7238a70a7fa6f64d5dc3c826b31536da6eb344dc39a66f904f97968)
+
+
+
+  input=200*G+2*H:	Commitment(0878992a66a47907eefad338908cd0a44941aa4219706a2c9d0de2fa0559863eaa)
+output1=273*G+1*H:	Commitment(085c880e6cff61225cb0f5f1c00ad911fd9687709f9e56efefafce411da470e6cb)
+output2= 15*G+1*H:	Commitment(08fde5dd8cd615bf442f42c96181bd3d3c59e70833f74655d6e24c89451bd86464)
+	excess :	Commitment(096d7ef6b17543f8373c573f44e1f389835d89bcbc6062ced36c82df83b8fae859)
+
+msg:	Message(fe9e78e46cf83d8a60d0f9fbaf311a60762165dd73d98cd00854d223150923d2)
+public key:	PublicKey(59e8fab883df826cd3ce6260bcbc895d8389f3e1443f573c37f84375b1f67e6d102d71ca0d194bf7bb802d9b95a021c5bca9fe570ca1efdf86894335c30e45cd)
+Signature:	Signature(8e08b7b3e01fa0db534c1c566ea122e10aa869c38f64046169a38b755d0f63d2709f55ab7ac18d2dc6fbd3c2925de0ce4bae1f3d96899ccb2e61f89337486063)
+Signature verify NOK
+```
+
+#### Explain
+* `99*G+2*H` is the _input_ commitment of this new transaction, which is the _UTXO_(_Unspent Transaction Output_) of Bob before this transaction, so Hacker don't know privacy informations of this commitment: _r=99_ and _v=2_. 
+* Suppose Hacker is using exhaustive effort (brute force) to guess that _r_ and _v_, for example Hacker reach to _r=200_ and _v=2_ (suppose this Hacker is lucky to use a common amount _2_ for the value which is exact the value of this Bob's _UTXO_). So Hacker thought the _input_ maybe is `200*G+2*H`, then he/she try to spend it.
+* `15*G+1*H` is the Hacker's change _output_, he/she choose _15_ as the privacy key for this _output_.
+* `273*G+1*H` is Carol's _output_, with Carol chosen privacy key _88_ and the total blinding factor _185_ which Hacker tell him/her, _273=185+88_.
+* Hacker sign it with his/her private _r=88_
+* When we verify it by the _'public key'_ (the real _excess_, i.e. `101*G+0*H`), it will definitely fail (NOK as above demo) because Hacker sign it with _r=88_ instead of the correct _101_.
+
