@@ -433,9 +433,14 @@ By the way, the [Grin](https://github.com/mimblewimble/grin) project use _fee_ a
 
 In this way, Bob insert his signature into above transaction, then Bob's easy to prove he has the private key _28_ for this _output_, since the _transaction kernel_ has integrate his _public key_ in it and is published on the chain.
 
-**Question**: Why this _transaction kernel_ is not needed to be bound with _output_ commitment? As we know, one of the most excellent Mimblewimble feature is the _compressed blockchain history_, that means a lot of _transaction cut-through_ (about this _cut-through-, we will have another chapter to discuss the detail of it).
+**Note**: Signature has another purpose: for wallet security communication in the transaction mutual cooperation procedure. We will discuss the detail in a special chapter about it.  
 
-**Answer**: Because we already include the _public key_ into the _transaction kernel_. Without _transaction_'s other info such as _inputs_ and _outputs_, we still can verify the signature in _transaction kernel_.
+**Question**: Why this _transaction kernel_ is not needed to be bound with _output_ commitment? As we know, one of the most excellent Mimblewimble feature is the _compressed blockchain history_, that means a lot of _transaction cut-through_ (about this _cut-through_, we will have another chapter to discuss the detail of it).
+
+**Answer**:
+* Because we already include the _public key_ into the _transaction kernel_. Without _transaction_'s other info such as _inputs_ and _outputs_, we still can verify the signature in _transaction kernel_.
+* And considering the _transaction cut-through_, chain can sum up all the _excess_ of _transaction kernels_, and sum up all the _outputs_ and _inputs_ to validate if chain state is OK, by verifying if this equation is true: sum(_outputs_) - sum(_inputs_) = sum(_excess_). So, even those related _input_ and _outputs_ has been removed from the chain (by _cut-through_), the _transaction kernels_ still need to be there to secure the chain state.
+* We will have a special chapter to discuss the _cut-through_.
 
 
 ### Fifth Demo
