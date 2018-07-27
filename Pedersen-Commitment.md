@@ -586,5 +586,5 @@ Signature verify NOK
 * Hacker sign it with his/her private _r=88_
 * When we verify it by the _'public key'_ (the real _excess_, i.e. `101*G+0*H`), it will definitely fail (NOK as above demo) because Hacker sign it with _r=88_ instead of the correct _101_.
 
-Note that in practice, the blinding factor _r_ being a private key, it's an extremely large number with 256 bits. So it's impossible for hacker to guess it with exhaustive effort (brute force). Why? Because [brute-forcing a 256-bit key would cost about 1044 times the GWP(Gross World Product).](https://crypto.stackexchange.com/q/1145/54007)
+Note that in practice, the blinding factor _r_ being a private key, it's an extremely large number with 256 bits. So it's impossible for hacker to guess it with exhaustive effort (brute force). Why? Because [brute-forcing a 256-bit key would cost about 10^44 times the GWP(Gross World Product).](https://crypto.stackexchange.com/q/1145/54007)
 
