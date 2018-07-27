@@ -34,7 +34,8 @@ Let's take a look at what's the exact value of _G_ and _H_ in _Pedersen Commitme
 * An _EC_ defined as follows: 
   * {(x,y)∈ℝ^2 | y^2=x^3+ax+b, 4a^3+27b^2≠0} ∪ {0} 
   * We denote our [point at infinity](https://en.wikipedia.org/wiki/Point_at_infinity) with the symbol 0 (zero). So a point in _EC_ has (_X_,_Y_) coordinates, that's why we see _GENERATOR_X_ and _GENERATOR_Y_ in above links, which are X and Y coordinate of the generator _G_.
-  * According to [Bitcoin WiKi](https://en.bitcoin.it/wiki/Secp256k1), above _EC_ base point _G_ is same as Bitcoin.
+
+* According to [Bitcoin WiKi](https://en.bitcoin.it/wiki/Secp256k1), above _EC_ base point _G_ is same as Bitcoin.
 
 * About **compressed form** of _EC_ point. The EC point (_X_, _Y_) serialization is _04_+_X_+_Y_ as uncompressed, and (_02_+_X_ as compressed if _Y_ is even), and (_03_+_X_ as compressed if _Y_ is odd). But, wait, why above links show the compressed form of _G_ and _H_ has _0x0a_ and _0x11_ as first byte? instead of _0x02_ or _0x03_.
 
