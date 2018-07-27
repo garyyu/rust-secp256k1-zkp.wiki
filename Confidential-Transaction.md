@@ -1,6 +1,6 @@
 Confidential Transaction is a method of increasing the privacy of a transaction by homomorphically encrypting the inputs and outputs using a blinding factor. Gregory Maxwell’s original paper on _Confidential Transactions_ can be found [here](https://people.xiph.org/~greg/confidential_values.txt).
 
-[[Pedersen Commitment|Pedersen-Commitment]] is the base of the _Confidential Transaction_, please read it before this if you're new to _Pedersen Commitment_ and _blinding factor_.
+[[Pedersen Commitment|Pedersen-Commitment]] is the cornerstone of the _Confidential Transaction_, please read it before this if you're new to _Pedersen Commitment_ and _blinding factor_.
 
 ## Run Code to Check
 
