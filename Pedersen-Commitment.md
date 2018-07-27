@@ -580,7 +580,7 @@ Signature verify NOK
 
 #### Explain
 * `99*G+2*H` is the _input_ commitment of this new transaction, which is the _UTXO_(_Unspent Transaction Output_) of Bob before this transaction, so Hacker don't know privacy informations of this commitment: _r=99_ and _v=2_. 
-* Suppose Hacker is using exhaustive effort (brute force) to guess that _r_ and _v_, for example Hacker reach to _r=200_ and _v=2_ (suppose this Hacker is lucky to use a common amount _2_ for the value which is exact the value of this Bob's _UTXO_). So Hacker thought the _input_ maybe is `200*G+2*H`, then he/she try to spend it.
+* Suppose Hacker is using exhaustive effort (brute force) to guess that _r_ and _v_, for example Hacker reach to _r=200_ and _v=2_ (suppose this Hacker is lucky to use a common amount _2_ for the value which is exact the value of this Bob's _UTXO_, in reality this is also not easy because _v_ has 64 bits, but not impossible). So Hacker thought the _input_ maybe is `200*G+2*H`, then he/she try to spend it.
 * `15*G+1*H` is the Hacker's change _output_, he/she choose _15_ as the privacy key for this _output_.
 * `273*G+1*H` is Carol's _output_, with Carol chosen privacy key _88_ and the total blinding factor _185_ which Hacker tell him/her, _273=185+88_.
 * Hacker sign it with his/her private _r=88_
