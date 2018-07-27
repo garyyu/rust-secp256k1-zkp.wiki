@@ -311,9 +311,11 @@ Answer:
 * _71_ is not needed anymore since transaction is done, so no need to keep it. And Bob can deduce it easily because _71=99-28_.
 
 ### Fourth Demo
-Still with above use case, now since Bob owned _output1_ is safe, how can Bob spend this money? (i.e. use this _output1_ as his input in a new transaction).
+Still with above use case, now since Bob owned _output1_ is safe, how can Bob prove this money belongs to Bob? If Bob can spend this money, the word _spend_ here means use this _output1_ commitment _99*G+2*H_ as the input in a new transaction (I will demo how to spend it in next demo, basically if somebody can ), that definitely can prove Bob is the owner of this _output_. But if the question is: how to prove this money belongs to Bob without spending it?
 
-So, to prove Bob has the key (i.e. _28_) of this _output1_, we must let Bob leave a _signature_ into above transaction. How to do that? 
+There exist a theorical method to prove this _output_ is owned by Bob, just provide the private key of this _pedersen commitment_, i.e. _99_, and the value of this commitment, i.e. _2_, then everybody can verify if this equation is true: _output commitment_ = `99*G+2*H`. But of course Bob will not do that! Revealing the privacy info of a _pedersen commitment_ will definitely lose this money because everybody know it can spend this _output_.
+
+So, to prove Bob has the private key (i.e. _99_) of this _output1_, we must let Bob leave a _signature_ into above transaction. How to do that? 
 
 Let's add a _signature_:
 
