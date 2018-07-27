@@ -201,7 +201,9 @@ Signature verify OK
 
 As you see on the last line of above demo result, eventually when these _inputs_, _outputs_ and _excess_ are included into a block, "Subset Sum" will always fail because _excess_ published is `k1*G` instead of `(k1+k2)*G`. So, "Subset Sum" problem fixed.
 
-**Note**: The consequent impact is: a new field `k2` has to be included in the transaction data. In [Grin](https://github.com/mimblewimble/grin) project, this is the first data element of Grin Transaction data structure, but with name `offset` instead of `k2`.
+**Note**: 
+* The consequent impact is: a new field `k2` has to be included in the transaction data. In [Grin](https://github.com/mimblewimble/grin) project, this is the first data element of Grin Transaction data structure, but with name `offset` instead of `k2`.
+* Generally, [Grin] project(1st Mimblewimble protocol implementation) use exact same fix solution as described here, but with a special name `Kernel Offset`, you can read the detail [here](https://github.com/mimblewimble/grin/blob/master/doc/intro.md#kernel-offsets).
 
 Now we will come to _transaction cut-through_ topic in next page.
 
