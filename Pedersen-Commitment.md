@@ -306,14 +306,14 @@ output2= 42*G+1*H:	Commitment(091c1f29a819b7d3fde56f425692e9cb9a6682ae412a1a1019
 **Question**: Does Bob need keep the secret _71_ together with _28_? or just the sum _99_? since the final _output_ commitment use _r=99_.
 
 Answer: 
-* _28_ is the private key which is used to create _output_ commitment _99*G+2*H_, so Bob must keep.
-* _99_ is the private key of _output_ commitment _99*G+2*H_ itself, so Bob also must keep because he need this _99_ when he want to spend this _output_.
+* _28_ is the private key which is used to create _output_ commitment `99*G+2*H`, so Bob must keep.
+* _99_ is the private key of _output_ commitment `99*G+2*H` itself, so Bob also must keep because he need this _99_ when he want to spend this _output_.
 * _71_ is not needed anymore since transaction is done, so no need to keep it. And Bob can deduce it easily because _71=99-28_.
 
 ### Fourth Demo
 Still with above use case, now since Bob owned _output1_ is safe, how can Bob prove this money belongs to Bob?
 
-If Bob can spend this money, the word _spend_ here means use this _output1_ commitment _99*G+2*H_ as the input in a new transaction (I will demo how to spend it in next demo, basically if somebody can ), that definitely can prove Bob is the owner of this _output_. 
+If Bob can spend this money, the word _spend_ here means use this _output1_ commitment `99*G+2*H` as the input in a new transaction (I will demo how to spend it in next demo, basically if somebody can ), that definitely can prove Bob is the owner of this _output_. 
 
 But if the question is: how to prove this money belongs to Bob without spending it?
 
@@ -326,8 +326,8 @@ So, to prove Bob has the private key (i.e. _99_) of this _output1_, we must let 
 **Question**: Why not use _99_ as the private key for signature? which is the private key of that _output_ commitment.
 
 **Answer**: 
-* In the usage of a signature, _private key_ is used to sign and _public key_ is used to verify, or in inverse. And _public key_ must be published together with the signature, for the verification purpose. In above transaction, the final _output_ pedersen commitment is _99*G+2*H_, this _output_ commitment is published in the chain and accessible for anybody. But, we notice that _99*G+2*H_ is not a _public key_ either in _EC G_ or _EC H_, remember? _r*G+v*H_ is a _public key_ iff _r=0_ or _v=0_.
-* And _excess_ is easy to get: _excess_ = sum(_outputs_) - sum(_inputs_). In above example, _excess_ = _99*G+2*H_ + _42*G+1*H_ - _113*H+2*H_ = _28*G+0*H_, so it is a _public key_ in _EC G_, that's why we use _28_ as private key and _excess_ as the _public key_ for this signature.
+* In the usage of a signature, _private key_ is used to sign and _public key_ is used to verify, or in inverse. And _public key_ must be published together with the signature, for the verification purpose. In above transaction, the final _output_ pedersen commitment is `99*G+2*H`, this _output_ commitment is published in the chain and accessible for anybody. But, we notice that `99*G+2*H` is not a _public key_ either in _EC G_ or _EC H_, remember? _r*G+v*H_ is a _public key_ iff _r=0_ or _v=0_.
+* And _excess_ is easy to get: _excess_ = sum(_outputs_) - sum(_inputs_). In above example, _excess_ = `99*G+2*H` + `42*G+1*H` - `113*H+2*H` = `28*G+0*H`, so it is a _public key_ in _EC G_, that's why we use _28_ as private key and _excess_ as the _public key_ for this signature.
 
 How to do that? 
 
@@ -424,14 +424,18 @@ Signature verify OK
 
 **Note**: The _Public Key_ and _Signature_ showed above is specially in _Big Endian_ format, for the reason of the lib developing history, these didn't follow the _Little Endian_ rule we defined in the beginning. So, as you can see, the _Public Key_ above is in the reverse order of _excess_ for its first 32 bytes (coordinate _X_), that means above _Public Key_ and _excess_ are same thing but in different form (one in _(X,Y)_ coordinate form and another in compressed form).
 
-The above signature has the term `transaction kernel` in Mimblewimble protocol. A `transaction kernel` just need 3 parts:
+The above signature has the term name `transaction kernel`, this term is 1st invented by [Ignotus Peverell](https://github.com/ignopeverell) in [Grin](https://github.com/mimblewimble/grin) (1st Mimblewimble implementation) [introduction](https://github.com/mimblewimble/grin/blame/master/doc/intro.md#L209-L210). A `transaction kernel` just need 3 parts:
 * message
-* excess (it's a _pedersen commitment_, also a _public key_)
+* excess (it's also a _pedersen commitment_ but with _v=0_, it's also a _public key_ in _EC G_)
 * signature
 
 By the way, the [Grin](https://github.com/mimblewimble/grin) project use _fee_ as the message, but here use a random number for message just for demo.
 
-In this way, Bob insert his signature into above transaction, then in the whole world, only he can spend this _output1_.
+In this way, Bob insert his signature into above transaction, then Bob's easy to prove he has the private key _28_ for this _output_, since the _transaction kernel_ has integrate his _public key_ in it and is published on the chain.
+
+**Question**: Why this _transaction kernel_ is not needed to be bound with _output_ commitment? As we know, one of the most excellent Mimblewimble feature is the _compressed blockchain history_, that means a lot of _transaction cut-through_ (about this _cut-through-, we will have another chapter to discuss the detail of it).
+
+**Answer**: Because we already include the _public key_ into the _transaction kernel_. Without _transaction_'s other info such as _inputs_ and _outputs_, we still can verify the signature in _transaction kernel_.
 
 
 ### Fifth Demo
