@@ -17,10 +17,19 @@ In the privacy transaction design, any value in a transaction will be expressed 
 ## EC Parameters
 
 Let's take a look at what's the exact value of _G_ and _H_ (in this _rust-secp256k1-zkp_ library):
-* _G_ definition is [here](https://github.com/garyyu/rust-secp256k1-zkp/blob/master/src/constants.rs#L73-L87), and the **compressed form** of _G_ at [here](https://github.com/garyyu/rust-secp256k1-zkp/blob/master/src/constants.rs#L89-L96)
-* _H_ definition is [here](https://github.com/garyyu/rust-secp256k1-zkp/blob/master/src/constants.rs#L98-L105) in compressed form.
+* _G_ definition: 
+  * In _(X,Y)_ coordinates form as [reference code here](https://github.com/garyyu/rust-secp256k1-zkp/blob/master/src/constants.rs#L73-L87):
+    * _X_: [79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798]
+    * _Y_: [483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8] 
+  * In _compressed form_ as [reference code here](https://github.com/garyyu/rust-secp256k1-zkp/blob/master/src/constants.rs#L89-L96):
+    * [0a 79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798]
+* _H_ definition:
+  * In _compressed form_ as [reference code here](https://github.com/garyyu/rust-secp256k1-zkp/blob/master/src/constants.rs#L98-L105):
+    * [11 50929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0]
 
 **Note**:
+
+* If no special note, the showed hexadecimal serialization in this wiki always in [**Little Endian**](https://en.wikipedia.org/wiki/Endianness) format, i.e. [**Most Significant Byte**](https://en.wikipedia.org/wiki/Bit_numbering#Most_significant_byte) is showed on left (first). 
  
 * An _EC_ defined as follows: 
 
@@ -53,9 +62,10 @@ $ cargo test test_show_g_and_h -- --nocapture
 	#[test]
 	fn test_show_g_and_h() {
 
-		println!("G:\n\tX={:02x?}\n\tY={:02x?}\nH:\n\t{:02x?}",
+		println!("G in (X,Y) coordinates form:\n\tX={:02x?}\n\tY={:02x?}\n\nG in compressed form:\n\t{:02x?}\n\nH in compressed form:\n\t{:02x?}",
                  SecretKey(constants::GENERATOR_X),
                  SecretKey(constants::GENERATOR_Y),
+				 Commitment(constants::GENERATOR_G),
                  Commitment(constants::GENERATOR_H),
 		);
 	}
@@ -66,14 +76,16 @@ Running result:
 
 ```
 running 1 test
-G:
+G in (X,Y) coordinates form:
 	X=SecretKey(79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798)
 	Y=SecretKey(483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8)
-H:
+
+G in compressed form:
+	Commitment(0a79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798)
+
+H in compressed form:
 	Commitment(1150929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0)
 ```
-
-**Note**: if no special note, the showed hexadecimal serialization in this wiki always in [**Little Endian**](https://en.wikipedia.org/wiki/Endianness) format, i.e. [**Most Significant Byte**](https://en.wikipedia.org/wiki/Bit_numbering#Most_significant_byte) is showed on left (first). 
 
 ## More Interesting Demos
 Now, let's do some more interesting demos.
