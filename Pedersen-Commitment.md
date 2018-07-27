@@ -311,11 +311,11 @@ Answer:
 * _71_ is not needed anymore since transaction is done, so no need to keep it. And Bob can deduce it easily because _71=99-28_.
 
 ### Fourth Demo
-Still with above use case, now since Bob owned _output1_ is safe, how can Bob prove this money belongs to Bob?
+Still with above use case, How can Bob prove this money belongs to Bob?
 
-If Bob can spend this money, the word _spend_ here means use this _output1_ commitment `99*G+2*H` as the input in a new transaction (I will demo how to spend it in next demo, basically if somebody can ), that definitely can prove Bob is the owner of this _output_. 
+If Bob can spend this money, the word _spend_ here means use this _output1_ commitment `99*G+2*H` as the input in a new transaction (I will demo how to spend it in next demo), that definitely can prove Bob is the owner of this _output_. 
 
-But if the question is: how to prove this money belongs to Bob without spending it?
+But if the question is: How to prove this money belongs to Bob without spending it?
 
 There exist a theorical method to prove this _output_ is owned by Bob, just provide the private key of this _pedersen commitment_, i.e. _99_, and the value of this commitment, i.e. _2_, then everybody can verify if this equation is true: _output commitment_ = `99*G+2*H`. 
 
@@ -327,7 +327,7 @@ So, to prove Bob has the private key (i.e. _99_) of this _output1_, we must let 
 
 **Answer**: 
 * In the usage of a signature, _private key_ is used to sign and _public key_ is used to verify, or in inverse. And _public key_ must be published together with the signature, for the verification purpose. In above transaction, the final _output_ pedersen commitment is `99*G+2*H`, this _output_ commitment is published in the chain and accessible for anybody. But, we notice that `99*G+2*H` is not a _public key_ either in _EC G_ or _EC H_, remember? _r*G+v*H_ is a _public key_ iff _r=0_ or _v=0_.
-* And _excess_ is easy to get: _excess_ = sum(_outputs_) - sum(_inputs_). In above example, _excess_ = `99*G+2*H` + `42*G+1*H` - `113*H+2*H` = `28*G+0*H`, so it is a _public key_ in _EC G_, that's why we use _28_ as private key and _excess_ as the _public key_ for this signature.
+* And _excess_ is easy to get: _excess_ = sum(_outputs_) - sum(_inputs_). In above example, _excess_ = `99*G+2*H` + `42*G+1*H` - `113*H+2*H` = `28*G+0*H`, so it is a _public key_ in _EC G_, that's why we use _28_ as private key and the _excess_ (`28*G+0*H`) as the _public key_ for this signature.
 
 How to do that? 
 
