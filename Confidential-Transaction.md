@@ -440,7 +440,9 @@ Signature verify NOK
 
 Note that in practice, the blinding factor _r_ being a private key, it's an extremely large number with 256 bits. So it's impossible for hacker to guess it with exhaustive effort (brute force). Why? Because [brute-forcing a 256-bit key would cost about 10^44 times the GWP(Gross World Product).](https://crypto.stackexchange.com/q/1145/54007)
 
-In this same demo, if it's not a Hacker, but Bob himself who is spending this _output_ `99*G+2*H`, you can easily modify the line `let guess :u8 = 200;` to change `200` to the real private key _99_, then run it again, you will find the result output becomes `Signature verify OK`, that means Bob spend it successfully, Carol got the money.
+In this same demo, if it's not a Hacker, but Bob himself who is spending this _output_ `99*G+2*H`, you can easily modify the line `let guess :u8 = 200;` to change `200` to the real private key `99`, then run it again, you will find the result output becomes `Signature verify OK`, that means Bob spend it successfully, Carol got the money.
+
+Next, we will go to a ["subset sum" problem|subset-sum-problem] solving.
 
 
 
