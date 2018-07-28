@@ -6,7 +6,7 @@ As pointed by _andytoshi_ [here](https://www.reddit.com/r/Bitcoin/comments/4vub3
 >
 > Posting this here so hopefully it doesn't get lost. :) Not sure where errata should go for an anonymously posted paper.
 
-Now let's do a demo how to split the _excess_ into _(k1+k2)G_. If you're new to [[Confidential Transaction|Confidential-Transaction]], please read it before this.
+Now let's do a demo how to split the _excess_ into `(k1+k2)G`. If you're new to [[Confidential Transaction|Confidential-Transaction]], please read it before this.
 
 As _andytoshi_ proposed, a simple fix solution is: publish `k1*G` and `k2`, sign with `k1*G` but make the transaction excess be `(k1 + k2)*G`, and when combining transactions all the `k2` just get added together.
 
@@ -23,14 +23,14 @@ $ cargo build --release
 
 ### Solution Demo
 Suppose there is a transaction that Alice has 3 coins and give Bob 2 coins and get 1 coin as change. For example:
-1. `113*G+3*H` is the _input_ commitment of this transaction, which was the _UTXO_(_Unspent Transaction Output_) of Alice before this transaction, so Alice know privacy informations of this commitment: _r=113_ and _v=3_.
+1. `113*G+3*H` is the _input_ commitment of this transaction, which was the _UTXO_(_Unspent Transaction Output_) of Alice before this transaction, so Alice know privacy informations of this commitment: `r=113` and `v=3`.
 2. `42*G+1*H` is the change _output_ commitment, since in this example Alice only send Bob 2 coins and has 1 coin change return in this transaction.
 3. `71` is the simple arithmetic result from `113-42=71`, only Alice know these two values (`113` and `42`). To create this transaction, Alice must tell Bob this total blinding factor `71`: r-value of change minus r-values of inputs.
 4. `99*G+2*H` is the _output_ commitment of Bob, this commitment becomes Bob's _UTXO_ and Bob is the only owner of this _UTXO_. The value `99` is the simple arithmetic result from `71+28=99`, and `71` is known for Bob just because Alice tell him, `28` is Bob chosen private key and Bob himself surely know it.
 
 (The following steps are different parts from _Confidential Transaction_ [[third demo|Confidential-Transaction#third-demo]])
 
-5. For solving "Subset-Sum" problem, Bob split his private key _28_ into 2 part: _k1=13_ and _k2=15_.
+5. For solving "Subset-Sum" problem, Bob split his private key _28_ into 2 part: `k1=13` and `k2=15`.
 6. When Bob do the signature, he use _k1_(`13`) as private key instead of _k1+k2_(`28`).
 7. Instead of using `28*G` as the _excess_ to publish together with the signature and message, Bob use `k1*G`(i.e. `13*G`) as the _excess_.
 8. Finally, in published _Transaction Kernel_, there're 3 parts:
