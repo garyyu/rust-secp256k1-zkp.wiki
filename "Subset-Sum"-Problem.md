@@ -205,5 +205,5 @@ As you see on the last line of above demo result, eventually when these _inputs_
 * The consequent impact is: a new field `k2` has to be included in the transaction data. In [Grin](https://github.com/mimblewimble/grin) project, this is the first data element of Grin [Transaction data structure](https://github.com/mimblewimble/grin/blob/master/core/src/core/transaction.rs#L245-L255), but with name `offset` instead of `k2`.
 * Generally, [Grin](https://github.com/mimblewimble/grin) project(1st Mimblewimble protocol implementation) use exact same fix solution as described here, but with a special name `Kernel Offset`, you can read the detail [here](https://github.com/mimblewimble/grin/blob/master/doc/intro.md#kernel-offsets).
 
-Now we will come to _transaction cut-through_ topic in next page.
+Now we will go to [[Transaction Aggregation|Transaction-Aggregation]] topic in next page.
 
