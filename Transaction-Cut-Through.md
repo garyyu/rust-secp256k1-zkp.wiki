@@ -28,7 +28,7 @@ Both the scheme and solution are very straightforward, almost same as [[Transact
 
 Answer: 
 * There's no way to validate such kind of cut-throughed historical block. Instead of validate a single block, we can validate the whole chain state, as Mimblewimble protocol said: "If the sum is 0, the entire chain is good." 
-* > There's a denial-of-service option when a user downloads the chain, the peer can give gigabytes of data and list the wrong unspent outputs. The user will see that the result do not add up to 0, but cannot tell where the problem is.  -- as listed at the [end of Mimblewimble paper](https://github.com/fastgrin/grin/blame/master/doc/MIMBLEWIMBLE.md#L246-L248).
-* This denial-of-service happen only for some new installed nodes which have been hacked in somehow methods, there's no impact on the well running nodes.
+* > There's a denial-of-service option when a user downloads the chain, the peer can give gigabytes of data and list the wrong unspent outputs. The user will see that the result do not add up to 0, but cannot tell where the problem is.  -- as listed at [the last part of Mimblewimble paper](https://github.com/fastgrin/grin/blame/master/doc/MIMBLEWIMBLE.md#L246-L248).
+* This denial-of-service happen only for some new installed nodes which have been hacked somehow, there's no impact on the well running nodes. A way to detect this fraud chain data is to be be discussed. (TODO).
 
 
