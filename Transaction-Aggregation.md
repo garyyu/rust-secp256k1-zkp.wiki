@@ -10,7 +10,7 @@ Transaction Aggregation, or _Combination_, is the idea of Mimblewimble protocol.
 Let's continue using the example in [[Confidential Transaction|Confidential-Transaction]] [[third demo|https://github.com/garyyu/rust-secp256k1-zkp/wiki/Confidential-Transaction#third-demo]] and taking into account the Kernel Offset of [["Subset-Sum" Problem|"Subset-Sum"-Problem]].
 
 Suppose we have 2 transactions. And for 1st transaction, it's the case that Alice spend 3 coins to send Bob 2 coins and get 1 coins change. In this transaction, we have:
-* 1 _input_ commitment: `113*G+3*H`, the original _UTXO_ of Alice, used in this transaction as the _input.
+* 1 _input_ commitment: `113*G+3*H`, the original _UTXO_ of Alice, used in this transaction as the _input_.
 * 2 _output_ commitments: `42*G+1*H` (the change of Alice), and `99*G+2*H` (the _output_ for Bob).
 * 1 _transaction kernel_, which include 3 parts:
   * msg (a random number in this example).
