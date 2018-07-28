@@ -3,3 +3,4 @@
 - [[Pedersen Commitment|Pedersen-Commitment]]
 - [[Confidential Transaction|Confidential-Transaction]]
 - [["Subset-Sum" Problem|"Subset-Sum"-Problem]]
+- [[Transaction Aggregation|Transaction-Aggregation]]
