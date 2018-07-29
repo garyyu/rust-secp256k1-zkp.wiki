@@ -43,13 +43,13 @@ A detail data of this transaction could be like this:
 ```
   input=113*G+3*H:	Commitment(0955e54cd28baa1416c1f795f6ddba1c2d1f760c9d9b515360ef944babe3eea352)
 output1= 99*G+103*H:	Commitment(09c1e7b18f9017d841818216898314e81695a06a345cfcce718eb812f82041fbee)
-output2= 42*G-100*H:	Commitment(0873522e199ee81d7dbd456209e094283528111f72a733166a65eb8550bfe7f62d)
+output2= 42*G-100*H:	Commitment(09c012fc9b667902ffaa392d12b010ff6d79987c6bd0ae1334e969d6c60d16aa58)
 
-	msg:		Message(c5191b7fd4053934648ba40cb3fe2025acfcb3f6e61da106833da70e7786c17c)
-	excess w/ k1*G:	Commitment(0877823b75d8b7e01d6c0184ac8808513f18c2277b4870717d01d24277f8acdc8e)
-	Signature:	Signature(0c582d2638d78292e5c718b093cbb5efdd49092b6d22d4a962d2942e2763dd7b0af1a0d99767fecf52b74dca3f40fb61eb3f52595c24a119388d0c81660b270d)
+	msg:		Message(b03bf2764ac43bdb151ecdbdcb15ff794cadcf95131ebe718b1e27c0780ccb5a)
+	excess w/ k1*G:	Commitment(09f28773c2d975288bc7d1d205c3748651b075fbc6610e58cddeeddf8f19405aa8)
+	Signature:	Signature(91dfb90e0516464de3d1ad197d8a1456533fc27b272fc84cde13f6bcdad1b9275cf0715f54069f80bfbd7dd32d8b944006965e40b3d699e8a45a020e356f5f1c)
 	k2:		SecretKey(000000000000000000000000000000000000000000000000000000000000000f)
-Signature verify NOK
+Signature verify OK
 
 sum with k2*G verify OK:	output1 + output2 = input + excess + k2*G
 ```
@@ -73,9 +73,22 @@ $ cargo build --release
     fn test_demo_fraud_transactions() {
         let secp = Secp256k1::with_caps(ContextFlag::Commit);
 
-        fn commit(value: u64, blinding: SecretKey) -> Commitment {
+        fn commit(value: i64, blinding: SecretKey) -> Commitment {
             let secp = Secp256k1::with_caps(ContextFlag::Commit);
-            secp.commit(value, blinding).unwrap()
+            let v: u64;
+            let mut blind = blinding;
+
+            if value >= 0 {
+                v = value as u64;
+                secp.commit(v, blind).unwrap()
+            } else {
+                v = -value as u64;
+                if blind != ZERO_KEY {
+                    blind = secp.blind_sum(vec![], vec![blind]).unwrap();
+                }
+                let commit = secp.commit(v, blind).unwrap();
+                secp.commit_sum(vec![], vec![commit]).unwrap()
+            }
         }
 
         let mut r1 = SecretKey([0;32]);
@@ -94,10 +107,16 @@ $ cargo build --release
 
         let input = commit(3, r1);
         let output1 = commit(103, secp.blind_sum(vec![r2, k1, k2], vec![]).unwrap());
-        let output2 = commit(<u64>::max_value()-100+1, r3);
+        let output2 = commit(-100, r3);
         let tmp = commit(103, secp.blind_sum(vec![r2, k1], vec![]).unwrap());
 
         // publish k1*G as excess and k2, instead of (k1+k2)*G
+        // k component:
+        //     (r2+k1+r3-r1)*G = (113-42+13+42-113)*G = 13*G
+        //      ~~~~~ ~~ ~~       ~~~~~~~~~ ~~ ~~~
+        // v component:
+        //     (103+(-100)-3)*H = 0*H
+        //
         let excess = secp.commit_sum(vec![tmp, output2], vec![input]).unwrap();
 
         println!("  input=113*G+3*H:\t{:?}\noutput1= 99*G+103*H:\t{:?}\noutput2= 42*G-100*H:\t{:?}",
@@ -132,15 +151,6 @@ $ cargo build --release
 
         if true==secp.verify_commit_sum(
             vec![output1, output2],
-            vec![input, excess],
-        ){
-            println!("\n\"subset sum\" verify OK:\toutput1+output2 = input+excess");
-        }else{
-            println!("\n\"subset sum\" verify NOK:\toutput1+output2 != input+excess");
-        }
-
-        if true==secp.verify_commit_sum(
-            vec![output1, output2],
             vec![input, excess, commit(0, k2)],
         ){
             println!("\nsum with k2*G verify OK:\toutput1 + output2 = input + excess + k2*G");
@@ -160,12 +170,7 @@ $ cargo test test_demo_fraud_transactions -- --nocapture
 ```
 
 **Explain**
-* In source code `let output2 = commit(<u64>::max_value()-100+1, r3);`  We use `MAX-100+1` to simulate `-100`, this is because the library API don't allow to use negative value. Since it's true that **in pure bit view** for any positive integer `n`, we have:  `-n = MAX - n +1`.
-* Several simple example for understanding above theorem:
-  * for 2 bits integers:  `-1 = b11, 3-1+1 = b11`;  `-2 = b10, 3-2+1=b10`
-  * for 4 bits integers:  `-5 = b1011, 15-5+1 = b1011`; `-3 = b1101, 15-3+1=b1101`; ...    
-* In practical situation, this rust lib and secp256k1-zkp lib need to modify this API to support negative value. But since here is just a demo for a fraud transaction, we use the explained workaround for this API, that's enough to understand the problem which _Range Proof_ want to solve.
-* So, look at above transaction, because of _pedersen commitment_'s good obscuring function, nobody can know this transaction is a fraud one: Alice only has _3_ coins but send Bob `103` coins! and get a negative value `-100` as the change _output_!
+* Look above transaction, because of _pedersen commitment_'s good obscuring function, nobody can know this transaction is a fraud one: Alice only has _3_ coins but send Bob `103` coins! and get a negative value `-100` as the change _output_!
 
 
 
