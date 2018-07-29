@@ -24,11 +24,14 @@ Transaction Cut-Through, or Merging Transactions Across Blocks, is one of the ex
 
 Both the scheme and solution are very straightforward, almost same as [[Transaction Aggregation|Transaction-Aggregation]], so we will not give a new demo for it, just some Questions and Answers to be discussed here.
 
-1st Question: Cut-through all the way! then _Block_ data will be modified, How to validate the received historical block is a valid block?
+**1st Question**: Cut-through all the way! then _Block_ data will be modified, How to validate the received historical block is a valid block?
 
 Answer: 
 * There's no way to validate such kind of cut-throughed historical block. Instead of validate a single block, we can validate the whole chain state, as Mimblewimble protocol said: "If the sum is 0, the entire chain is good." 
 * > There's a denial-of-service option when a user downloads the chain, the peer can give gigabytes of data and list the wrong unspent outputs. The user will see that the result do not add up to 0, but cannot tell where the problem is.  -- as listed at [the last part of Mimblewimble paper](https://github.com/fastgrin/grin/blame/master/doc/MIMBLEWIMBLE.md#L246-L248).
 * This denial-of-service happen only for some new installed nodes which have been hacked somehow, there's no impact on the well running nodes. A way to detect this fraud chain data is to be be discussed. (TODO).
 
+**2nd Question**: After cut-through all the way, why do we still need keep _signature_ part of the _transaction kernel_?
+
+TBA.
 
