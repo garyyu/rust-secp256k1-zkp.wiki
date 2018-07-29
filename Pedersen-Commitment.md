@@ -167,4 +167,79 @@ running 1 test
 3*G+0*H:	Commitment(09f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9)
 ```
 
+### Second Demo
+What will _Pedersen Commitment_ `r*G + v*H` look like if _r=0_ and _v<0_? And what's the result of `1*G-5*H` + `0*G+5*H`? Does their sum equal `1*G+0*H`?
+
+<details>
+  <summary>Source Code (Click to expand)</summary>
+  <p>
+<!-- the above p cannot start right at the beginning of the line and is mandatory for everything else to work -->
+
+```Rust
+    #[test]
+    fn test_pedersen_zero_neg_v() {
+        let secp = Secp256k1::with_caps(ContextFlag::Commit);
+
+        fn commit(value: i64, one_or_zero_key: bool) -> Commitment {
+            let secp = Secp256k1::with_caps(ContextFlag::Commit);
+            let mut blinding = ZERO_KEY;
+            if one_or_zero_key {
+                blinding = ONE_KEY;
+            }
+
+            let v :u64;
+            if value >= 0{
+                v = value as u64;
+                secp.commit(v, blinding).unwrap()
+            }else{
+                v = -value as u64;
+                if blinding != ZERO_KEY {
+                    blinding = secp.blind_sum(vec![], vec![blinding]).unwrap();
+                }
+                let commit = secp.commit(v, blinding).unwrap();
+                secp.commit_sum(vec![], vec![commit]).unwrap()
+            }
+        }
+
+        let commit_1 = commit(-5, false);
+        let commit_2 = commit(5, false);
+
+        println!("0*G-5*H:\t{:?}\n0*G+5*H:\t{:?}\n-(0*G-5*H):\t{:?}",
+                commit_1,
+                commit_2,
+                secp.commit_sum(vec![], vec![commit_1]).unwrap(),
+        );
+
+        println!("\n");
+        let commit_3 = commit(-5, true);
+        let commit_4 = commit(5, false);
+        let commit_5 = commit(0, true);
+
+        println!("1*G-5*H:\t{:?}\n0*G+5*H:\t{:?}\n1*G+0*H:\t{:?}\nsum first 2:\t{:?}",
+                 commit_3,
+                 commit_4,
+                 commit_5,
+                 secp.commit_sum(vec![commit_3, commit_4], vec![]).unwrap(),
+        );
+    }
+```
+
+</p></details>
+Running result:
+
+```
+$ $ cargo test test_pedersen_zero_neg_v -- --nocapture
+
+running 1 test
+0*G-5*H:	Commitment(089e431be0851721f9ce35cc0f718fce7d6d970e3ddd796643d71294d7a09b554e)
+0*G+5*H:	Commitment(099e431be0851721f9ce35cc0f718fce7d6d970e3ddd796643d71294d7a09b554e)
+-(0*G-5*H):	Commitment(099e431be0851721f9ce35cc0f718fce7d6d970e3ddd796643d71294d7a09b554e)
+
+
+1*G-5*H:	Commitment(09b218ddacb34d827c71760e601b41d309bc888cf7e3ab7cc09ec082b645f77e5a)
+0*G+5*H:	Commitment(099e431be0851721f9ce35cc0f718fce7d6d970e3ddd796643d71294d7a09b554e)
+1*G+0*H:	Commitment(0879be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798)
+sum first 2:	Commitment(0879be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798)
+```
+
 Now let's go the [[Confidential Transaction|Confidential-Transaction]] to see what magic things _Pedersen Commitment_ can bring!
