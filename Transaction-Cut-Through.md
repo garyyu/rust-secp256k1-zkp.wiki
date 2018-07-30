@@ -31,7 +31,14 @@ Answer:
 * > There's a denial-of-service option when a user downloads the chain, the peer can give gigabytes of data and list the wrong unspent outputs. The user will see that the result do not add up to 0, but cannot tell where the problem is.  -- as listed at [the last part of Mimblewimble paper](https://github.com/fastgrin/grin/blame/master/doc/MIMBLEWIMBLE.md#L246-L248).
 * This denial-of-service happen only for some new installed nodes which have been hacked somehow, there's no impact on the well running nodes. A way to detect this fraud chain data is to be be discussed. (TODO).
 
-**2nd Question**: After cut-through all the way, why do we still need keep _signature_ part of the _transaction kernel_?
+**2nd Question**: After cut-through all the way, why we still need keep _signature_ part of the _transaction kernel_?
 
-TBA.
+**Answer**:
+
+* After across blocks cut-through all the way, all the intermediate _inputs_ and _outputs_ commitments in this chain are removed (spent _outputs_ and their related _inputs_ which spent them). Then, to validate the chain correct state, we need check:
+  * **sum**(remaining _outputs_) + **sum**(fee) - **sum**(remaining _inputs_) = **sum**(mining reward amount)*H + **sum**(_excess) + **sum**(k2)*G
+  * If considering the [Grin](https://github.com/mimblewimble/grin) project (the classic implementation of [_Mimblewimble_](https://github.com/fastgrin/grin/blob/master/doc/MIMBLEWIMBLE.md) protocol), the _fee_ component of above equation is included in the _transaction kernel_, as part of the signed _message_.
+  * To keep the _fee_ for the chain state validation, current [Grin](https://github.com/mimblewimble/grin) implementation must keep _transaction kernel_ which include both the _fee_ and the _signature_. There's possibility to give optimized solution on this structure. **TODO**.
+
+
 
