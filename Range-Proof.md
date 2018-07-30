@@ -170,7 +170,12 @@ $ cargo test test_demo_fraud_transactions -- --nocapture
 ```
 
 **Explain**
-* Look above transaction, because of _pedersen commitment_'s good obscuring function, nobody can know this transaction is a fraud one: Alice only has _3_ coins but send Bob `103` coins! and get a negative value `-100` as the change _output_!
+* Look above transaction, because of _pedersen commitment_'s good obscuring function, nobody can know this transaction is a fraud one: Alice only has `3` coins but send Bob `103` coins! and get a negative value `-100` as the change _output_!
+* To avoid such kind of `3 = (-100) + 103` fraud transaction, the _range proof_ is required.
+
+Now let's go to more detail about _range proof_.
+
+
 
 
 
