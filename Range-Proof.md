@@ -173,7 +173,12 @@ $ cargo test test_demo_fraud_transactions -- --nocapture
 * Look above transaction, because of _pedersen commitment_'s good obscuring function, nobody can know this transaction is a fraud one: Alice only has `3` coins but send Bob `103` coins! and get a negative value `-100` as the change _output_!
 * To avoid such kind of `3 = (-100) + 103` fraud transaction, the _range proof_ is required.
 
-Now let's go to more detail about _range proof_. Firstly, a simple demo about how to create a _range proof_. **Note**: we only demo the _Bullet Proof_ here since it has much smaller size than _range proof_.
+## More Interesting Demos
+Now let's go to more detail about _range proof_. 
+
+### A simple demo about creating a Range Proof
+
+Firstly, a simple demo about how to create a _range proof_. **Note**: we only demo the _Bullet Proof_ here since it has much smaller size than _range proof_.
 
 <details>
   <summary>Source Code (Click to expand)</summary>
