@@ -274,6 +274,139 @@ spent time:	16(s)/(100000 verify)
 As we can see, the Schnorr Signature is little bit faster than ECDSA, for single signature and verification.
 
 
+### Third Demo: Key Aggregation
+
+Let's have a demo for 3 Keys.
+
+<details>
+  <summary>Source Code (Click to expand)</summary>
+  <p>
+<!-- the above p cannot start right at the beginning of the line and is mandatory for everything else to work -->
+
+```Rust
+    #[test]
+    fn demo_aggsig_multi() {
+
+        let numkeys = 3;
+        let secp = Secp256k1::with_caps(ContextFlag::Full);
+
+        let mut keypairs:Vec<(SecretKey, PublicKey)> = vec![];
+        for _ in 0..numkeys {
+            keypairs.push(secp.generate_keypair(&mut thread_rng()).unwrap());
+        }
+
+        let pks:Vec<PublicKey> = keypairs.clone().into_iter()
+            .map(|(_,p)| p)
+            .collect();
+
+        println!("aggsig context with {} pubkeys: {:#?}", pks.len(), pks);
+
+        let aggsig = AggSigContext::new(&secp, &pks);
+
+        println!("Generating nonces for each index");
+        for i in 0..numkeys {
+            let retval=aggsig.generate_nonce(i);
+            println!("{} returned {}", i, retval);
+        }
+
+        let mut msg = [0u8; 32];
+        thread_rng().fill_bytes(&mut msg);
+        let msg = Message::from_slice(&msg).unwrap();
+
+        let mut partial_sigs:Vec<AggSigPartialSignature> = vec![];
+        for i in 0..numkeys {
+            println!("\nPartial sign:\n\tmessage:\t{:?} at index {}\n\tPubkey:\t\t{:?}", msg, i, keypairs[i].1);
+
+            let result = aggsig.partial_sign(msg,keypairs[i].0,i);
+            match result {
+                Ok(ps) => {
+                    println!("\tPartial sig:\t{:?}", ps);
+                    partial_sigs.push(ps);
+                },
+                Err(e) => panic!("Partial sig failed: {}", e),
+            }
+        }
+
+        let result = aggsig.combine_signatures(&partial_sigs);
+
+        let combined_sig = match result {
+            Ok(cs) => {
+                println!("\nCombined sig: {:?}", cs);
+                cs
+            },
+            Err(e) => panic!("\nCombining partial sig failed: {}", e),
+        };
+
+        println!("\nVerifying Combined sig: {:?}\n\tmsg:\t{:?}\n\tpks:\t{:#?}", combined_sig, msg, pks);
+        let result = aggsig.verify(combined_sig, msg, &pks);
+        if true==result {
+            println!("\nSignature verification:\tOK");
+        }else{
+            println!("\nSignature verification:\tNOK");
+        }
+    }
+```
+
+</p></details>
+Running result:
+
+```
+$ cargo test --release  demo_aggsig_multi -- --nocapture
+
+running 1 test
+aggsig context with 3 pubkeys: [
+    PublicKey(
+        4bcb2d167dc03faad734bcf79e322a150b559c8d74606b1eaf50b9f5aa538040bc9f14dca1290e8691712268e13b65bd1618b255d0d63b62ef47d1cdaf211291
+    ),
+    PublicKey(
+        0aa20b3833b4f54c975aa730cbcb17b53ec73774c1e8a2756ffdf2c67489353e0cf119251d7c0015c8131c5288105c15fa3234e14b9b7fc11d313b97593ad222
+    ),
+    PublicKey(
+        f3484d9248a1b284cb9daddc483ecc71c548d566e0ff9a8b4979b75e6545bd79e2d66b5595649b5826c0f9b2b86bdb6667c581dbe0f51fd297efc351160173dc
+    )
+]
+Generating nonces for each index
+0 returned true
+1 returned true
+2 returned true
+
+Partial sign:
+	message:	Message(b32975d4b3b65f39863a9a3fe368f84dd9609252b38bcda3d39cbc531294a16b) at index 0
+	Pubkey:	PublicKey(4bcb2d167dc03faad734bcf79e322a150b559c8d74606b1eaf50b9f5aa538040bc9f14dca1290e8691712268e13b65bd1618b255d0d63b62ef47d1cdaf211291)
+	Partial sig:	AggSigPartialSignature(59e9b526be3161f4350a57f53635f20affc23ad9f1b503652480e4487d683735)
+
+Partial sign:
+	message:	Message(b32975d4b3b65f39863a9a3fe368f84dd9609252b38bcda3d39cbc531294a16b) at index 1
+	Pubkey:	PublicKey(0aa20b3833b4f54c975aa730cbcb17b53ec73774c1e8a2756ffdf2c67489353e0cf119251d7c0015c8131c5288105c15fa3234e14b9b7fc11d313b97593ad222)
+	Partial sig:	AggSigPartialSignature(07f2feaaccd4d0e560acbdf1c9958527a4e71c434620a1fd0befc4bdfb177dd1)
+
+Partial sign:
+	message:	Message(b32975d4b3b65f39863a9a3fe368f84dd9609252b38bcda3d39cbc531294a16b) at index 2
+	Pubkey:	PublicKey(f3484d9248a1b284cb9daddc483ecc71c548d566e0ff9a8b4979b75e6545bd79e2d66b5595649b5826c0f9b2b86bdb6667c581dbe0f51fd297efc351160173dc)
+	Partial sig:	AggSigPartialSignature(e28aa4fd92e174e8f7a088a93b7ab44590c0b138f7846ea5ab36ac818e0455fd)
+
+Combined sig: Signature(446758cf1de7a7c28d579e903b462b797abb2b6f801173cc1bd4f6fb364dc9c2faa4c8e3e2379afb32c97b87b2ed500f663e87cf450eed599f1890f4960cb413)
+
+Verifying Combined sig: Signature(446758cf1de7a7c28d579e903b462b797abb2b6f801173cc1bd4f6fb364dc9c2faa4c8e3e2379afb32c97b87b2ed500f663e87cf450eed599f1890f4960cb413)
+	msg:	Message(b32975d4b3b65f39863a9a3fe368f84dd9609252b38bcda3d39cbc531294a16b)
+	pks:	[
+    PublicKey(
+        4bcb2d167dc03faad734bcf79e322a150b559c8d74606b1eaf50b9f5aa538040bc9f14dca1290e8691712268e13b65bd1618b255d0d63b62ef47d1cdaf211291
+    ),
+    PublicKey(
+        0aa20b3833b4f54c975aa730cbcb17b53ec73774c1e8a2756ffdf2c67489353e0cf119251d7c0015c8131c5288105c15fa3234e14b9b7fc11d313b97593ad222
+    ),
+    PublicKey(
+        f3484d9248a1b284cb9daddc483ecc71c548d566e0ff9a8b4979b75e6545bd79e2d66b5595649b5826c0f9b2b86bdb6667c581dbe0f51fd297efc351160173dc
+    )
+]
+
+Signature verification:	OK
+```
+
+
+
+
 
 
 
