@@ -38,7 +38,9 @@ Then anyone can verify this signature with signer's public key `P=p*G`:
 1. `s*G = R + hash(P,R,m)*P`
 2. Done.
 
-Compare to ECDSA, Schnorr Signature is much simple and less calculation. In ECDSA, the signature verification calculation need one inversion `1/s` and two multiplications on EC points, and these are very complex computation. But with Schnorr Signature, the signature verification calculation don't need the inversion `1/s` computation.
+Compare to ECDSA, Schnorr Signature is much simple and less calculation. In ECDSA, the signature verification calculation need one inversion `1/s` and two multiplications on EC points, and these are very complex computation. 
+
+
 
 
 
