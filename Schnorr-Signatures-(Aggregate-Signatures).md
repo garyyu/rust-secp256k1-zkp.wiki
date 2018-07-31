@@ -31,12 +31,14 @@ Let's take a look at Schnorr Signature.
 
 To sign a message `m`:
 1. Select a random EC point `R=k*G`.
-2. Calculate `k + {hash(P,R,m)}*p` as `s`, where `p` is signer's private key, `P=p*G` is the public key.
-3. Done. The signature is `(R,s)`.
+2. Calculate `e = hash(P,R,m)`, where `P=p*G` is signer's public key.
+3. Calculate `k + e*p` as `s`, where `p` is signer's private key.
+4. Done. The signature is `(R,s)`.
 
-Then anyone can verify this signature with signer's public key `P=p*G`:
-1. `s*G = R + hash(P,R,m)*P`
-2. Done.
+Then anyone can verify this signature `(R,s)` with signer's public key `P=p*G`:
+1. Calculate `e = hash(P,R,m)`.
+2. `s*G = R + hash(P,R,m)*P`
+3. Verify if above equation is true. Done.
 
 **Note**: To save space, the secp256k1 lib take the signature format as `(s,r)` instead of `(R,s)`, where `r` is the x-coordinate of EC point `R`. `(s,r)` is 64 bytes which is then same as ECDSA signature.
 
@@ -44,12 +46,14 @@ Then anyone can verify this signature with signer's public key `P=p*G`:
 
 To sign a message `m`:
 1. Select a random EC point `R=k*G`, get EC point `R' x-coordinate `r`.
-2. Calculate `k + {hash(P,r,m)}*p` as `s`, where `p` is signer's private key, `P=p*G` is the public key.
-3. Done. The signature is `(s,r)`.
+2. Calculate `e = hash(P,r,m)`, where `P=p*G` is signer's public key.
+3. Calculate `k + e*p` as `s`, where `p` is signer's private key.
+4. Done. The signature is `(s,r)`.
 
-Then anyone can verify this signature with signer's public key `P=p*G`:
-1. Calculate `R' = s*G - hash(P,r,m)*P`
-2. Verify `R'.x = r`. Done. Where `R'.x` is the x-coordinate of EC point `R'`.
+Then anyone can verify this signature `(s,r)` with signer's public key `P=p*G`:
+1. Calculate `e = hash(P,r,m)`.
+2. Calculate `R' = s*G - e*P`
+3. Verify `R'.x = r`. Done. Where `R'.x` is the x-coordinate of EC point `R'`.
 
 Compare to ECDSA, Schnorr Signature is much simple and less calculation. In ECDSA, the signature verification calculation need one inversion `1/s` and two multiplications on EC points, and these are very complex computation. 
 
