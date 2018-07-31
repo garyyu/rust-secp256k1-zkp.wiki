@@ -42,9 +42,11 @@ Compare to ECDSA, Schnorr Signature is much simple and less calculation. In ECDS
 
 An exciting thing in Schnorr Signature: the equation `s*G = R + hash(P,R,m)*P` is linear! That means, for multiple signatures, we can add or subtract each other but still stay valid! This bring some very good features.
 
-### Batch Verification
+### Signature Aggregation (Batch Verification)
 
 The 1st nice feature it will bring is _batch verification_: for 1000 signatures, we don't need calculate 2000 multiplications on EC points, just 2 points multiplications and 1000 points addition plus 2000 arithmetic addition, since `sum(s)*G = sum(R) + sum{hash(P,R,m)}*P`. _Batch verification_ save a lot of computation.
+
+We still need to know all the public keys (each `R` and each `P`), but at least all the signatures in the block can take only ONE `sum(s)` (32 bytes). Signature aggregation can be done by a miner and save a lot of space in the block.
 
 ### Key Aggregation
 
