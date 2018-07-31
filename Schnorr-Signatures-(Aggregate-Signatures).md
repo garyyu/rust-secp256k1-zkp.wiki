@@ -18,12 +18,12 @@ To sign a message `m`:
 3. `r = x mod n`, if `r=0`, repeat step 1.
 4. `k^(-1) mod n`, where `k^(-1)` satisfies `k^(-1) * k mod n = 1`.
 5. `e = SHA-1(m)`, get SHA-1 hash of message `m`.
-6. `s = k^(-1) * (e + pk*r) mod n`, where `pk` is signer's private key. If `s=0`, repeat step 1.
+6. `s = k^(-1) * (e + p*r) mod n`, where `p` is signer's private key. If `s=0`, repeat step 1.
 7. done. The signature is `(r,s)`.
 
-One sentence as a brief of above procedure: select a random EC point `R=k*G` and get its x coordinate as `r`, and calculate `{hash(m)+pk*r}/k` as `s`.
+One sentence as a brief of above procedure: select a random EC point `R=k*G` and get its x coordinate as `r`, and calculate `{hash(m)+p*r}/k` as `s`.
 
-Then anyone can verify this signature with signer's public key `P = pk*G`, by checking EC point `{hash(m)/s}*G + (r/s)*P` has x coordinate equal to `r`.
+Then anyone can verify this signature with signer's public key `P = p*G`, by checking EC point `{hash(m)/s}*G + (r/s)*P` has x coordinate equal to `r`.
 
 
 
