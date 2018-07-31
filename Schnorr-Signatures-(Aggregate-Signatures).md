@@ -45,7 +45,7 @@ Then anyone can verify this signature `(R,s)` with signer's public key `P=p*G`:
 **TODO**: To check the detail about how secp256k1 can only use `r` instead of `R`. It should be like this:
 
 To sign a message `m`:
-1. Select a random EC point `R=k*G`, get EC point `R' x-coordinate `r`.
+1. Select a random EC point `R=k*G`, get EC point `R` x-coordinate `r`.
 2. Calculate `e = hash(P,r,m)`, where `P=p*G` is signer's public key.
 3. Calculate `k + e*p` as `s`, where `p` is signer's private key.
 4. Done. The signature is `(s,r)`.
@@ -65,6 +65,8 @@ The 1st nice feature it will bring is _batch verification_: for 1000 signatures,
 
 We still need to know all the public keys (each `R` and each `P`), but at least all the signatures in the block can take only ONE `sum(s)` (32 bytes). Signature aggregation can be done by a miner and save a lot of space in the block.
 
+This aggregation has an obvious requirement for signature format: each single signature must have `(R,s)` format instead of `(s,r)` format! that means we can't do this aggregation with `(s,r)` format signature, because `r` is just x-coordinate of `R`.
+
 ### Key Aggregation
 
 We can use a pair of private keys (p1,p2) and generate a shared signature:
@@ -72,7 +74,7 @@ We can use a pair of private keys (p1,p2) and generate a shared signature:
 To sign a message `m`:
 1. Select two random EC points `R1=k1*G` and `R2=k2*G`, get `R=R1+R2`.
 2. Calculate `P=P1+P2`, where `p1` is 1st private key, `P1=p1*G` is 1st public key; `p2` and `P2` for 2nd.
-3. Calculate `k1 + {hash(P,R,m)}*p1` as `s1`, calculate `k2 + {hash(P,R,m)}*p2` as `s2`. And `s=s1+s2`.
+3. Calculate `k1 + hash(P,R,m)*p1` as `s1`, calculate `k2 + hash(P,R,m)*p2` as `s2`. And `s=s1+s2`.
 4. Done. The signature is `(R,s) = (R1+R2,s1+s2)`, for shared public key `P=P1+P2`.
 
 Then anyone can verify this signature with the shared public key `P=P1+P2`:
@@ -89,7 +91,7 @@ Because
  = R + {hash(P,R,m)}*P
 ```
 
-
+This aggregation has an obvious constraint: when each party sign, the `hash(P,R,m)` must be same, that means, all participants must share with each other about their public key `Pi, i=1..N` (suppose we have `N` parties), and their chosen `Ri, i=1..N`.
 
 ## Interesting Demos
 Now, let's do some interesting demos on these.
