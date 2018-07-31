@@ -30,7 +30,7 @@ Then anyone can verify this signature with signer's public key `P = p*G`, by che
 Let's take a look at Schnorr Signature.
 
 To sign a message `m`:
-1. Select a random EC point `R=k*G` and get its x coordinate as `r`.
+1. Select a random EC point `R=k*G`.
 2. Calculate `k + {hash(P,R,m)}*p` as `s`, where `p` is signer's private key, `P=p*G` is the public key.
 3. Done. The signature is `(R,s)`.
 
@@ -48,6 +48,27 @@ The 1st nice feature it will bring is _batch verification_: for 1000 signatures,
 
 ### Key Aggregation
 
+We can use a pair of private keys (p1,p2) and generate a shared signature:
+
+To sign a message `m`:
+1. Select two random EC points `R1=k1*G` and `R2=k2*G`, get `R=R1+R2`.
+2. Calculate `P=P1+P2`, where `p1` is 1st private key, `P1=p1*G` is 1st public key; `p2` and `P2` for 2nd.
+3. Calculate `k1 + {hash(P,R,m)}*p1` as `s1`, calculate `k2 + {hash(P,R,m)}*p2` as `s2`. And `s=s1+s2`.
+4. Done. The signature is `(R,s) = (R1+R2,s1+s2)`, for shared public key `P=P1+P2`.
+
+Then anyone can verify this signature with the shared public key `P=P1+P2`:
+1. `s*G = R + hash(P,R,m)*P`.
+2. Done.
+
+Because
+```
+   s*G 
+ = s1*G                        +   s2*G
+ = k1*G + {hash(P,R,m)}*p1*G   +   k2*G + {hash(P,R,m)}*p2*G
+ = R1+{hash(P,R,m)}*P1         +   R2+{hash(P,R,m)}*P2
+ = (R1+R2) + {hash(P,R,m)}*(P1+P2)
+ = R + {hash(P,R,m)}*P
+```
 
 
 
