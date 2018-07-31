@@ -19,11 +19,27 @@ To sign a message `m`:
 4. `k^(-1) mod n`, where `k^(-1)` satisfies `k^(-1) * k mod n = 1`.
 5. `e = SHA-1(m)`, get SHA-1 hash of message `m`.
 6. `s = k^(-1) * (e + p*r) mod n`, where `p` is signer's private key. If `s=0`, repeat step 1.
-7. done. The signature is `(r,s)`.
+7. Done. The signature is `(r,s)`.
 
 One sentence as a brief of above procedure: select a random EC point `R=k*G` and get its x coordinate as `r`, and calculate `{hash(m)+p*r}/k` as `s`.
 
 Then anyone can verify this signature with signer's public key `P = p*G`, by checking EC point `{hash(m)/s}*G + (r/s)*P` has x coordinate equal to `r`.
+
+### Schnorr Signature
+
+Let's take a look at Schnorr Signature.
+
+To sign a message `m`:
+1. Select a random EC point `R=k*G` and get its x coordinate as `r`.
+2. Calculate `k + {hash(P,R,m)}*p` as `s`, where `p` is signer's private key, `P=p*G` is the public key.
+3. Done. The signature is `(R,s)`.
+
+Then anyone can verify this signature with signer's public key `P=p*G`:
+1. `s*G = R + hash(P,R,m)*P`
+2. Done.
+
+Compare to ECDSA, Schnorr Signature is much simple and less calculation. In ECDSA, the signature verification calculation need one inversion `1/s` and two multiplications on EC points, and these are very complex computation. But with Schnorr Signature, the signature verification calculation don't need the inversion `1/s` computation.
+
 
 
 
