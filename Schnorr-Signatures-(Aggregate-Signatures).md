@@ -40,7 +40,16 @@ Then anyone can verify this signature with signer's public key `P=p*G`:
 
 **Note**: To save space, the secp256k1 lib take the signature format as `(s,r)` instead of `(R,s)`, where `r` is the x-coordinate of EC point `R`. `(s,r)` is 64 bytes which is then same as ECDSA signature.
 
-**TODO**: To check the detail about how secp256k1 can only use `r` instead of `R`.
+**TODO**: To check the detail about how secp256k1 can only use `r` instead of `R`. It should be like this:
+
+To sign a message `m`:
+1. Select a random EC point `R=k*G`, get EC point `R' x-coordinate `r`.
+2. Calculate `k + {hash(P,r,m)}*p` as `s`, where `p` is signer's private key, `P=p*G` is the public key.
+3. Done. The signature is `(s,r)`.
+
+Then anyone can verify this signature with signer's public key `P=p*G`:
+1. Calculate `R' = s*G - hash(P,r,m)*P`
+2. Verify `R'.x = r`. Done. Where `R'.x` is the x-coordinate of EC point `R'`.
 
 Compare to ECDSA, Schnorr Signature is much simple and less calculation. In ECDSA, the signature verification calculation need one inversion `1/s` and two multiplications on EC points, and these are very complex computation. 
 
