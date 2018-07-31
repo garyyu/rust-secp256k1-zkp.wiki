@@ -23,4 +23,9 @@ To sign a message `m`:
 
 One sentence as a brief of above procedure: select a random EC point `R=k*G` and get its x coordinate as `r`, and calculate `{hash(m)+pk*r}/k` as `s`.
 
+Then anyone can verify this signature with signer's public key `P = pk*G`, by checking EC point `{hash(m)/s}*G + (r/s)*P` has x coordinate equal to `r`.
+
+
+
+
 
