@@ -77,10 +77,11 @@ Because
 ```
 
 
+
 ## Interesting Demos
 Now, let's do some interesting demos on these.
 
-### First Demo: Efficient Computation
+### First Demo: What the Schnorr Signature look like?
 
 <details>
   <summary>Source Code (Click to expand)</summary>
@@ -88,13 +89,176 @@ Now, let's do some interesting demos on these.
 <!-- the above p cannot start right at the beginning of the line and is mandatory for everything else to work -->
 
 ```Rust
+    #[test]
+    fn demo_aggsig_single() {
+        let secp = Secp256k1::with_caps(ContextFlag::Full);
+        let (sk, pk) = secp.generate_keypair(&mut thread_rng()).unwrap();
+
+        println!("public key (P):\t\t{:?}\nprivate key (p):\t{:?}", pk, sk);
+
+        let mut msg = [0u8; 32];
+        thread_rng().fill_bytes(&mut msg);
+        let msg = Message::from_slice(&msg).unwrap();
+        let sig = sign_single(&secp, &msg, &sk, None, None, None).unwrap();
+        println!("msg:\t\t\t{:?}", msg);
+        println!("\nschnorr sig:\t\t{:?}", sig);
+
+        let result = verify_single(&secp, &sig, &msg, None, &pk, false);
+        if true == result {
+            println!("signature check:\tOK");
+        }else{
+            println!("signature check:\tNOK");
+        }
+    }
 ```
 
 </p></details>
 Running result:
 
 ```
+$ cargo test --release  demo_aggsig_single -- --nocapture
+
+running 1 test
+public key (P):		PublicKey(ef81860b9d8a5c92036e58aab53c42dac56c88034e0d1f646a922ced02156f36825fc3311ad0f676518c426ea8cb88cfc8b990a24f66fde25ad9335fda538ff5)
+private key (p):	SecretKey(113d2f084e35f1a11532ff7d29c74704af534337c98f30aa378c5c30a542ed57)
+msg:			Message(39ebdbcea928f5fc0d632bc48270963315aacbf1f0acb06f5b1d014e65ca8946)
+
+schnorr sig:		Signature(a74492ca64af15db38523b7a088640bbc26164eaa4f86c0088be72fff389cb8cd82319cedca3754d9a2600478944dfde9315a28efd5a53747b6d5404db807ceb)
+signature check:	OK
+
 ```
+
+### Second Demo: Efficient Computation
+
+Let's have a compare between ECDSA and Schnorr Signature.
+
+<details>
+  <summary>Source Code (Click to expand)</summary>
+  <p>
+<!-- the above p cannot start right at the beginning of the line and is mandatory for everything else to work -->
+
+```Rust
+    #[test]
+    fn bench_ecdsa_sign_efficiency() {
+        let secp = Secp256k1::with_caps(ContextFlag::Commit);
+
+        let mut msg = [0u8; 32];
+        thread_rng().fill_bytes(&mut msg);
+        let msg = Message::from_slice(&msg).unwrap();
+
+        let mut secret = SecretKey([0; 32]);
+        thread_rng().fill_bytes(&mut secret.0);
+
+        let now = SystemTime::now();
+
+        for _ in 1..LENGTH+1 {
+            secp.sign(&msg, &secret).unwrap();
+        }
+
+        if let Ok(elapsed) = now.elapsed() {
+            let used_time = elapsed.as_secs();
+            println!("spent time:\t{}(s)/({} signing)", used_time, LENGTH);
+        }
+    }
+
+    #[test]
+    fn bench_ecdsa_check_efficiency() {
+        let secp = Secp256k1::with_caps(ContextFlag::Commit);
+
+        let mut msg = [0u8; 32];
+        thread_rng().fill_bytes(&mut msg);
+        let msg = Message::from_slice(&msg).unwrap();
+
+        let mut secret = SecretKey([0; 32]);
+        thread_rng().fill_bytes(&mut secret.0);
+        let pubkey = PublicKey::from_secret_key(&secp, &secret).unwrap();
+
+        let sig = secp.sign(&msg, &secret).unwrap();
+
+        let now = SystemTime::now();
+
+        let mut ok_count = 0;
+        for _ in 1..LENGTH+1 {
+            if let Ok(_) = secp.verify(&msg, &sig, &pubkey){
+                ok_count += 1;
+            }
+        }
+        println!("ecdsa check ok:\t{}/{}", ok_count, LENGTH);
+        if let Ok(elapsed) = now.elapsed() {
+            let used_time = elapsed.as_secs();
+            println!("spent time:\t{}(s)/({} verify)", used_time, LENGTH);
+        }
+    }
+
+    #[test]
+    fn bench_aggsig_sign_efficiency() {
+        let secp = Secp256k1::with_caps(ContextFlag::Full);
+        let (sk, _pk) = secp.generate_keypair(&mut thread_rng()).unwrap();
+
+        let mut msg = [0u8; 32];
+        thread_rng().fill_bytes(&mut msg);
+        let msg = Message::from_slice(&msg).unwrap();
+
+        let now = SystemTime::now();
+
+        for _ in 1..LENGTH+1 {
+            sign_single(&secp, &msg, &sk, None, None, None).unwrap();
+        }
+
+        if let Ok(elapsed) = now.elapsed() {
+            let used_time = elapsed.as_secs();
+            println!("spent time:\t{}(s)/({} signing)", used_time, LENGTH);
+        }
+    }
+
+    #[test]
+    fn bench_aggsig_check_efficiency() {
+        let secp = Secp256k1::with_caps(ContextFlag::Full);
+        let (sk, pk) = secp.generate_keypair(&mut thread_rng()).unwrap();
+
+        let mut msg = [0u8; 32];
+        thread_rng().fill_bytes(&mut msg);
+        let msg = Message::from_slice(&msg).unwrap();
+
+        let sig=sign_single(&secp, &msg, &sk, None, None, None).unwrap();
+
+        let now = SystemTime::now();
+
+        let mut ok_count = 0;
+        for _ in 1..LENGTH+1 {
+            if true == verify_single(&secp, &sig, &msg, None, &pk, false){
+                ok_count += 1;
+            }
+        }
+        println!("aggsig check ok:\t{}/{}", ok_count, LENGTH);
+        if let Ok(elapsed) = now.elapsed() {
+            let used_time = elapsed.as_secs();
+            println!("spent time:\t{}(s)/({} verify)", used_time, LENGTH);
+        }
+    }
+```
+
+</p></details>
+Running result:
+
+```
+$ cargo test --release  bench_ecdsa -- --nocapture
+
+running 2 tests
+spent time:	14(s)/(100000 signing)
+ecdsa check ok:	100000/100000
+spent time:	17(s)/(100000 verify)
+
+
+$ cargo test --release  bench_aggsig -- --nocapture
+
+running 2 tests
+spent time:	12(s)/(100000 signing)
+aggsig check ok:	100000/100000
+spent time:	16(s)/(100000 verify)
+```
+
+As we can see, the Schnorr Signature is little bit faster than ECDSA, for single signature and verification.
 
 
 
