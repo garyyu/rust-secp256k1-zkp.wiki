@@ -9,3 +9,16 @@ Schnorr Signatures would help to improve Bitcoin:
 
 A [BIP](https://github.com/sipa/bips/blob/bip-schnorr/bip-schnorr.mediawiki) is proposed by Pieter Wuille at [Jul 6 2018](https://lists.linuxfoundation.org/pipermail/bitcoin-dev/2018-July/016203.html).
 
+### A Quick Recap on ECDSA
+A quick recap on ECDSA(Elliptic Curve Digital Signature Algorithm) which is used on current Bitcoin implementation, and widely used everywhere since Bitcoin.
+
+To sign a message `m`:
+1. Signer select a random integer `k`, `1≤k≤n-1`. Note: `n` is the order of `G`, `n*G=O`([point at infinity](https://en.wikipedia.org/wiki/Point_at_infinity)), and `G` is the base point of an EC.
+2. `k*G = (x,y)`, get this EC point's X-Coordinate `x`.
+3. `r = x mod n`, if `r=0`, repeat step 1.
+4. `k^(-1) mod n`, where `k^(-1)` satisfies `k^(-1) * k mod n = 1`.
+5. `e = SHA-1(m)`, get SHA-1 hash of message `m`.
+6. `s = k^(-1) * (e + pk*r) mod n`, where `pk` is signer's private key. If `s=0`, repeat step 1.
+7. done. The signature is `(r,s)`.
+
+ 
