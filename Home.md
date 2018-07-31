@@ -7,3 +7,5 @@ Welcome to the rust-secp256k1-zkp wiki!
 - [[Transaction Aggregation|Transaction-Aggregation]]
 - [[Transaction Cut-Through|Transaction-Cut-Through]]
 - [[Range Proof|Range-Proof]]
+- [[Schnorr Signatures|Schnorr-Signatures-(Aggregate-Signatures)]]
+- [[BLS Signatures|BLS-Signatures]]
