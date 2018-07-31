@@ -21,4 +21,6 @@ To sign a message `m`:
 6. `s = k^(-1) * (e + pk*r) mod n`, where `pk` is signer's private key. If `s=0`, repeat step 1.
 7. done. The signature is `(r,s)`.
 
- 
+One sentence as a brief of above procedure: select a random EC point `R=k*G` and get its x coordinate as `r`, and calculate `{hash(m)+pk*r}/k` as `s`.
+
+
