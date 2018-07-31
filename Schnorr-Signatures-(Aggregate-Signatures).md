@@ -38,6 +38,9 @@ Then anyone can verify this signature with signer's public key `P=p*G`:
 1. `s*G = R + hash(P,R,m)*P`
 2. Done.
 
+**Note**: To save space, the secp256k1 lib take the signature format as `(s,r)` instead of `(R,s)`, where `r` is the x-coordinate of EC point `R`. `(s,r)` is 64 bytes which is then same as ECDSA signature.
+**TODO**: To check the detail about how secp256k1 can only use `r` instead of `R`.
+
 Compare to ECDSA, Schnorr Signature is much simple and less calculation. In ECDSA, the signature verification calculation need one inversion `1/s` and two multiplications on EC points, and these are very complex computation. 
 
 An exciting thing in Schnorr Signature: the equation `s*G = R + hash(P,R,m)*P` is linear! That means, for multiple signatures, we can add or subtract each other but still stay valid! This bring some very good features.
