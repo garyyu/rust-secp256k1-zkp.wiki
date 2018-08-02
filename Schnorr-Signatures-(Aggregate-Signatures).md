@@ -55,9 +55,11 @@ To sign a message `m`:
 4. Done. The signature is `(s,r)`.
 
 Then anyone can verify this signature `(s,r)` with signer's public key `P=p*G`:
-1. Calculate `e = hash(P,r,m)`.
+1. Calculate `e = hash(r,m)`.
 2. Calculate `R' = s*G - e*P`
 3. Verify `R'.x = r`. Done. Where `R'.x` is the x-coordinate of EC point `R'`.
+
+**TODO**: secp256k1 has an additional step, to check whether public nonce `R` y coordinate is a quadratic residue, I can't find the document to explain what this step's exactly doing, and for what?
 
 Compare to ECDSA, Schnorr Signature is much simple and less calculation. In ECDSA, the signature verification calculation need one inversion `1/s` and two multiplications on EC points, and these are very complex computation. 
 
