@@ -61,6 +61,30 @@ Then anyone can verify this signature `(s,r)` with signer's public key `P=p*G`:
 
 **TODO**: secp256k1 has an additional step, to check whether public nonce `R` y coordinate is a quadratic residue, I can't find the document to explain what this step's exactly doing, and for what?
 
+I will do a special demo here, to test if this mysterious additional step could solve a problem, which is caused by above simplified version of Schnorr Signatures, the `(s,-R.x)` is also a valid signature.
+
+#### A Special Test
+
+Firstly, let's explain a bit more detail about this problem.
+
+Alice follow these steps to sign a message `m`:
+1. Select a random EC point `R=k*G`, get EC point `R` x-coordinate `r`.
+2. Calculate `e = hash(r,m)`.
+3. Calculate `k + e*p` as `s`, where `p` is Alice's private key.
+4. Done. The signature A is `(s,r)`.
+
+Now the problem is `(-s,r)` also a valid signature for nonce `-k` and private key `-p`.
+
+To prove it:
+```
+  (-s)*G - e*P'
+= -(k+e*p)*G - e*(-P)
+= -R - e*P + e*P
+= -R
+```
+and obviously `-R`'s x-coordinate is same as `r`.
+
+---
 Compare to ECDSA, Schnorr Signature is much simple and less calculation. In ECDSA, the signature verification calculation need one inversion `1/s` and two multiplications on EC points, and these are very complex computation. 
 
 An exciting thing in Schnorr Signature: the equation `s*G = R + hash(P,R,m)*P` is linear! That means, for multiple signatures, we can add or subtract each other but still stay valid! This bring some very good features.
