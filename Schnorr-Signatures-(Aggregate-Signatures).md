@@ -1,6 +1,10 @@
-**Schnorr Signatures**, a.k.a. **Aggregate Signatures**, or **MuSig**, is invented by _Gregory Maxwell_,_Andrew Poelstra_,_Yannick Seurin_, and _Peter Wuille_. Yes, three of them are the [main contributors](https://github.com/bitcoin/secp256k1/graphs/contributors) of the underlying optimized C library for EC(Elliptic Curve): [secp256k1](https://github.com/bitcoin/secp256k1). This _rust-secp256k1-zkp_ lib is a Rust wrapper around secp256k1.
+**Schnorr Signatures**, a.k.a. **Aggregate Signatures**, or **MuSig**, is proposed by _Gregory Maxwell_,_Andrew Poelstra_,_Yannick Seurin_, and _Peter Wuille_. Yes, three of them are the [main contributors](https://github.com/bitcoin/secp256k1/graphs/contributors) of the underlying optimized C library for EC(Elliptic Curve): [secp256k1](https://github.com/bitcoin/secp256k1). This _rust-secp256k1-zkp_ lib is a Rust wrapper around secp256k1.
 
-The paper [Simple Schnorr Multi-Signatures with Applications to Bitcoin](https://eprint.iacr.org/2018/068.pdf) was published on Jan 15, 2018 for first edition.
+Their paper [Simple Schnorr Multi-Signatures with Applications to Bitcoin](https://eprint.iacr.org/2018/068.pdf) was published on Jan 15, 2018 for first edition.
+
+The Schnorr's [original paper](https://pdfs.semanticscholar.org/8d69/c06d48b618a090dd19185aea7a13def894a5.pdf) was published in 1990. And it was covered by Schnorr's [U.S. Patent 4,995,082](https://www.google.com/patents/US4995082) but already expired in February 2008.
+
+And please note that there're [multiple "standard"](https://crypto.stackexchange.com/questions/34863/ec-schnorr-signature-multiple-standard) as well. The Schnorr Signatures implementation in secp256k1 could be different from others.
 
 Schnorr Signatures would help to improve Bitcoin:
 * On-chain transaction size is reduced
@@ -27,7 +31,7 @@ Then anyone can verify this signature with signer's public key `P = p*G`, by che
 
 ### Schnorr Signature
 
-Let's take a look at Schnorr Signature.
+Let's take a look at Schnorr Signature. (**a popular version** of those versions)
 
 To sign a message `m`:
 1. Select a random EC point `R=k*G`.
@@ -40,13 +44,13 @@ Then anyone can verify this signature `(R,s)` with signer's public key `P=p*G`:
 2. `s*G = R + hash(P,R,m)*P`
 3. Verify if above equation is true. Done.
 
-**Note**: To save space, the secp256k1 lib take the signature format as `(s,r)` instead of `(R,s)`, where `r` is the x-coordinate of EC point `R`. `(s,r)` is 64 bytes which is then same as ECDSA signature.
+**secp256k1 version**:
 
-**TODO**: To check the detail about how secp256k1 can only use `r` instead of `R`. It should be like this:
+To save space, the secp256k1 lib take the signature format as `(s,r)` instead of `(R,s)`, where `r` is the x-coordinate of EC point `R`. `(s,r)` is 64 bytes which is then same as ECDSA signature.
 
 To sign a message `m`:
 1. Select a random EC point `R=k*G`, get EC point `R` x-coordinate `r`.
-2. Calculate `e = hash(P,r,m)`, where `P=p*G` is signer's public key.
+2. Calculate `e = hash(r,m)`.
 3. Calculate `k + e*p` as `s`, where `p` is signer's private key.
 4. Done. The signature is `(s,r)`.
 
