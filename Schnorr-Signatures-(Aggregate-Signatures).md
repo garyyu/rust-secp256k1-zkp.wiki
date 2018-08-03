@@ -414,6 +414,182 @@ Signature verification:	OK
 ```
 
 
+### Fourth Demo: Batch Verification
+
+Let's have a demo for 3 Keys.
+
+<details>
+  <summary>Source Code (Click to expand)</summary>
+  <p>
+<!-- the above p cannot start right at the beginning of the line and is mandatory for everything else to work -->
+
+```Rust
+    #[test]
+    fn demo_aggsig_batch_verify() {
+
+        /*
+         * Signature Aggregation (Batch Verification):
+         * All the signatures in the block can be removed and only keep an aggregated one.
+         * Signature aggregation can be done by a miner and save a lot of space in the block.
+         */
+
+        let secp = Secp256k1::with_caps(ContextFlag::Full);
+
+        let mut msg = [0u8; 32];
+        thread_rng().fill_bytes(&mut msg);
+        let msg = Message::from_slice(&msg).unwrap();
+
+        //--- Generate nonce: k1,k2,k3
+        let secnonce_1 = export_secnonce_single(&secp).unwrap();
+        let secnonce_2 = export_secnonce_single(&secp).unwrap();
+        let secnonce_3 = export_secnonce_single(&secp).unwrap();
+
+        //--- Calculate public nonce: R1,R2,R3
+        let pubnonce_1 = PublicKey::from_secret_key(&secp, &secnonce_1).unwrap();
+        let pubnonce_2 = PublicKey::from_secret_key(&secp, &secnonce_2).unwrap();
+        let pubnonce_3 = PublicKey::from_secret_key(&secp, &secnonce_3).unwrap();
+
+        //--- And sum public nonce: R = R1+R2+R3
+        let nonce_sum = PublicKey::from_combination(&secp, vec![&pubnonce_1, &pubnonce_2, &pubnonce_3]).unwrap();
+
+        //--- sig1
+        println!("\n--- sig1 ---");
+
+        let (sk1, pk1) = secp.generate_keypair(&mut thread_rng()).unwrap();
+
+        println!("public key (P):\t\t{:?}\nprivate key (p):\t{:?}", pk1, sk1);
+
+        // e=hash(R.x, m)    s=k1+e*p1    sig1=(s,r1)
+        let sig1 = sign_single(&secp, &msg, &sk1, Some(&secnonce_1), Some(&nonce_sum), Some(&nonce_sum)).unwrap();
+        println!("msg:\t\t\t{:?}", msg);
+        println!("\nschnorr sig1:\t\t{:?}", sig1);
+
+        // sig1.s*G-e*P1 = k1*G+e*p1*G-e*P1 = R1,   check R1.x == sig1.r ?
+        let result = verify_single(&secp, &sig1, &msg, Some(&nonce_sum), &pk1, true);
+        if true == result {
+            println!("sig1 signature check:\tOK");
+        }else{
+            println!("sig1 signature check:\tNOK");
+        }
+
+        //--- sig2
+
+        println!("\n--- sig2 ---");
+
+        let (sk2, pk2) = secp.generate_keypair(&mut thread_rng()).unwrap();
+
+        println!("public key (P):\t\t{:?}\nprivate key (p):\t{:?}", pk2, sk2);
+
+        // e=hash(R.x, m)    s=k2+e*p2    sig2=(s,r2)
+        let sig2 = sign_single(&secp, &msg, &sk2, Some(&secnonce_2), Some(&nonce_sum), Some(&nonce_sum)).unwrap();
+        println!("msg:\t\t\t{:?}", msg);
+        println!("\nschnorr sig2:\t\t{:?}", sig2);
+
+        // sig2.s*G-e*P2 = k2*G+e*p2*G-e*P2 = R2,   check R2.x == sig2.r ?
+        let result = verify_single(&secp, &sig2, &msg, Some(&nonce_sum), &pk2, true);
+        if true == result {
+            println!("sig2 signature check:\tOK");
+        }else{
+            println!("sig2 signature check:\tNOK");
+        }
+
+        //--- sig3
+
+        println!("\n--- sig3 ---");
+
+        let (sk3, pk3) = secp.generate_keypair(&mut thread_rng()).unwrap();
+
+        println!("public key (P):\t\t{:?}\nprivate key (p):\t{:?}", pk3, sk3);
+
+        // e=hash(R.x, m)    s=k3+e*p3    sig3=(s,r3)
+        let sig3 = sign_single(&secp, &msg, &sk3, Some(&secnonce_3), Some(&nonce_sum), Some(&nonce_sum)).unwrap();
+        println!("msg:\t\t\t{:?}", msg);
+        println!("\nschnorr sig3:\t\t{:?}", sig3);
+
+        // sig3.s*G-e*P3 = k3*G+e*p3*G-e*P3 = R3,   check R3.x == sig3.r ?
+        let result = verify_single(&secp, &sig3, &msg, Some(&nonce_sum), &pk3, true);
+        if true == result {
+            println!("sig3 signature check:\tOK");
+        }else{
+            println!("sig3 signature check:\tNOK");
+        }
+
+        //--- Batch Verification
+
+        println!("\n--- Batch Verification ---");
+
+        let sig_vec = vec![&sig1, &sig2, &sig3];
+        let combined_sig = add_signatures_single(&secp, sig_vec, &nonce_sum).unwrap();
+
+        // Sum public keys: P = P1+P2+P3
+        let pk_sum = PublicKey::from_combination(&secp, vec![&pk1, &pk2, &pk3]).unwrap();
+
+        println!("\nCombined sig:\t{:?}\n\tmsg:\t{:?}\n\tpk_sum:\t{:?}", combined_sig, msg, pk_sum);
+        // sig.s*G-e*P = k*G+e*p*G-e*P = R,   check R.x == sig.r ?
+        let result = verify_single(&secp, &combined_sig, &msg, Some(&nonce_sum), &pk_sum, false);
+        if true==result {
+            println!("\nSignature Batch Verification:\tOK");
+        }else{
+            println!("\nSignature Batch Verification:\tNOK");
+        }
+    }
+```
+
+</p></details>
+Running result:
+
+```
+$ cargo test --release demo_aggsig_batch_verify -- --nocapture
+
+running 1 test
+
+--- sig1 ---
+public key (P):		PublicKey(8a80bcd2fcc9e7209928da69ec1e56c9915fbb7c81b7f7bb14544235f6bb9bfa48d14b702d29a30bf25e9bb796d73b932584c69095e39c03aeb863d0656d0155)
+private key (p):	SecretKey(4ab9677dd124b95cf8f1833b003260ab7ed1a34eeedcaf88d2265c84f039d81c)
+msg:			Message(157a86e9e798e2381660001b5b3682b8888cd4b67e8ac03d45e785bc9c051059)
+
+schnorr sig1:		Signature(a1439d84d1771e538c33eac19998e51721b19e55370752bb230185ec9cd0196989697003d919a93641c3fc563907551f35fdb3f6c736ecc71a906392efe9b05f)
+sig1 signature check:	OK
+
+--- sig2 ---
+public key (P):		PublicKey(e88a44c9cd923d22a106e24efe3e35ba06badcb63509e08b10657adb46f81f2132dccb3443008ca76ce1445b2d564b71c4d18d947e0d6c4ab42b8c5d96faf987)
+private key (p):	SecretKey(b88e4e8c83ef7ecd7aa2fd497c27d8d5377696cacb41179ee25116a9be0aef18)
+msg:			Message(157a86e9e798e2381660001b5b3682b8888cd4b67e8ac03d45e785bc9c051059)
+
+schnorr sig2:		Signature(9beda0ed060709b8604c702afa460cfeca482e763add50d3c79f2449944da94eebe993e83354277042ddfe0bbf316ba363ae565ea276a218ec09302e7c91662b)
+sig2 signature check:	OK
+
+--- sig3 ---
+public key (P):		PublicKey(6ccbc02b6d9de6f3c0f7fcd76aa1e0a3b01d540b16d8d85f95f8ea1213becf74f1a0f97ed2a60da360b98cec2c8e4d41a3eb439073f46422674079bfefbc7881)
+private key (p):	SecretKey(c6d0cfd9bb17eb3ed1858863e708ea72e21828d416386a67bb3de64513ae2758)
+msg:			Message(157a86e9e798e2381660001b5b3682b8888cd4b67e8ac03d45e785bc9c051059)
+
+schnorr sig3:		Signature(a2e2fa9fe0822cfc871650c15944c9b302ad98aaa37e21def5225ce87db768014717d78b54b1a9ff958fa6ebe169428a5d84ae49867fae1831f8035d3a59381e)
+sig3 signature check:	OK
+
+--- Batch Verification ---
+
+Combined sig:	Signature(e0143911b80055087396abaded23bbca33f8888f661a25321ff0a891de9ee97779866d4e01b516690fa683c34571e8b963742f091b0910445d1919ebb675def1)
+	msg:	Message(157a86e9e798e2381660001b5b3682b8888cd4b67e8ac03d45e785bc9c051059)
+	pk_sum:	PublicKey(204c288dc55097754852b03e3b64442c1ed134938aac6d4f34158675aecf173603fadbd6c2282a9f4ae0064a9b3e1d7b4c8a60ee8160e95604891c75bcb01950)
+
+Signature Batch Verification:	OK
+```
+
+Explain:
+1. Generate random number nonce: `k1,k2,k3`
+2. Calculate public nonce: `R1,R2,R3`, for each `Ri=ki*G`
+3. Sum public nonce: `R = R1+R2+R3`
+4. Calculate 1st signature: sig1. `e=hash(R.x, m)    s=k1+e*p1    sig1=(s,R1.x)`
+5. Verify sig1: `sig1.s*G-e*P1 = k1*G+e*p1*G-e*P1 = R1`, check `R1.x == sig1.r ?`
+6. Calculate 2nd signature: sig2. `e=hash(R.x, m)    s=k2+e*p2    sig2=(s,R2.x)`
+7. Verify sig2: `sig2.s*G-e*P2 = k2*G+e*p2*G-e*P2 = R2`, check `R2.x == sig2.r ?`
+8. Calculate 3rd signature: sig3. `e=hash(R.x, m)    s=k3+e*p3    sig3=(s,R3.x)`
+9. Verify sig3: `sig3.s*G-e*P3 = k3*G+e*p3*G-e*P3 = R3`, check `R3.x == sig3.r ?`
+10. Combine signature: `s=s1+s2+s3, R.x = (R1+R2+R3).x`
+10. Batch Verification: sum public keys: `P = P1+P2+P3`, then `sig.s*G-e*P = (k1+k2+k3)*G+(e*p1+e*p2+e*p3)*G-e*P = R1+R2+R3 + e*(P1+P2+P3) - e*P = R`, check `R.x == sig.r ?`.
+
+
 
 
 
