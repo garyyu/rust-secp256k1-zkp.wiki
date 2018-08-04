@@ -286,6 +286,7 @@ Compare to transaction design of original [Mimblewimble protocol](https://github
 Thanks to **_Schnorr Signature_**, this improved transaction procedure is more reasonable and theoretically more safe than the original protocol. 
 
 ### Questions
-#### First Question: In this transaction procedure, if receiver stop at **_Round 2_**, and directly complete a single signature then publish to mempool, what will happen?
+#### 1. Receiver Complete at Round 2
+In this transaction procedure, if receiver stop at **_Round 2_**, and directly complete a single signature then publish to mempool, what will happen?
 
 
