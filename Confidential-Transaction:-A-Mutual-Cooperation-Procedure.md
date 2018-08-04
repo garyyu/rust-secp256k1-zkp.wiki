@@ -289,7 +289,8 @@ Thanks to **_Schnorr Signature_**, this improved transaction procedure is more r
 #### 1. Receiver Complete at Round 2
 In this transaction procedure, if receiver stop at **_Round 2_**, and directly complete a single signature then publish to mempool, what will happen?
 
-Answer: 
-1. With the same **_public excess_**, that's impossible, because neither the receiver nor the sender has the private key of this **_public excess_**. Remember this _public excess_ `= xRG + xSG`, and sender hold the private of `xSG`, but receiver hold the private of `xRG`.
-2. Then, is it possible to try other values as this **_public excess_**?
+**Answer**: With the same **_public excess_**, that's impossible, because neither the receiver nor the sender has the private key of this **_public excess_**. Remember this _public excess_ `= xRG + xSG`, and sender hold the private of `xSG`, but receiver hold the private of `xRG`.
 
+#### 2. Then, is it possible to try other values as this **_public excess_**?
+
+**Answer**: With the equation `change_output + receiver_output + (-offset*G + fee*H) = input + excess'` (refer to [detail here](https://github.com/garyyu/rust-secp256k1-zkp/wiki/Pedersen-Formulas#5-balanced-form-with-excess-and-offset-1-input-and-2-outputs-plus-1-fee)), if want to change `excess'`, to make it still balance, we need change `offset` also, looks like it's possible, let's try it. (TODO)
