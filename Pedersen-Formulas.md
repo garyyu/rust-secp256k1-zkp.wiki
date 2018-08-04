@@ -37,7 +37,7 @@ where
 
 #### 5. Balanced form with **_excess_** and **_offset_**, 1 input and 2 outputs, plus 1 **_fee_**:
 ```
-(ri*G + vi*H) + (excess' + offset*G) = (roc*G + voc*H) + (ror*G + vor*H) + (0+fee*H)
+(ri*G + vi*H) + (excess'+ offset*G) = (roc*G + voc*H) + (ror*G + vor*H) + (0+fee*H)
 ```
 where splitting normal **_excess_** into 2 parts:
 * `excess'`, a more popular name **_public excess_**, because it's published into **_transaction kernel_** as the public key for signature.
