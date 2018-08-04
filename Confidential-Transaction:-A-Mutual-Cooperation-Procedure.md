@@ -289,4 +289,7 @@ Thanks to **_Schnorr Signature_**, this improved transaction procedure is more r
 #### 1. Receiver Complete at Round 2
 In this transaction procedure, if receiver stop at **_Round 2_**, and directly complete a single signature then publish to mempool, what will happen?
 
+Answer: 
+1. With the same **_public excess_**, that's impossible, because neither the receiver nor the sender has the private key of this **_public excess_**. Remember this _public excess_ `= xRG + xSG`, and sender hold the private of `xSG`, but receiver hold the private of `xRG`.
+2. Then, is it possible to try other values as this **_public excess_**?
 
