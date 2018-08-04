@@ -265,4 +265,5 @@ Some explain:
 * The receiver need check the **_Pedersen Commitment_** balance, by `change_output + receiver_output + (-offset*G + fee*H) = input + public_excess`, where `public_excess = xRG + xSG`. Refer to [detail here](https://github.com/garyyu/rust-secp256k1-zkp/wiki/Pedersen-Formulas#5-balanced-form-with-excess-and-offset-1-input-and-2-outputs-plus-1-fee).
 * `kR` and `kS` are secret nonces of receiver and sender. `nonce_sum = kRG + kSG` is used for aggregated _Schnorr Signature_.
 * In final round, after sender receive `xRG` and _receiver output_, the sender also need check the **_Pedersen Commitment_** balance.
+* The sender's _Schnorr Signature_ `sS` don't need send to receiver.
 
