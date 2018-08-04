@@ -129,7 +129,7 @@ $ cargo build --release
 
         println!("\nCT Mutual Procedure: Round 2 (on receiver side)");
 
-        let (sR, xRG, kRG) = {
+        let (sR, xRG, kRG, receiver_output) = {
             let secp = Secp256k1::with_caps(ContextFlag::Full);
 
             //--- step 1. Check fee against number of inputs, change_outputs +1 * receiver_output)
@@ -152,7 +152,6 @@ $ cargo build --release
 
             let xG = PublicKey::from_combination(&secp, vec![&xRG, &xSG]).unwrap();
             let excess_commit = Commitment::from_pubkey(&secp, &xG).unwrap();
-            //println!("xG:\t{:?}\ncommit:\t{:?}", xG, excess_commit);
             if true==secp.verify_commit_sum(
                 vec![output, change_output,
                      commit(fee, secp.blind_sum(vec![], vec![oS]).unwrap())],
@@ -173,14 +172,14 @@ $ cargo build --release
             //             with status "Unconfirmed" and identifying transaction log entry TR linking
             //             receiver_output with transaction.
 
-            (sR, xRG, kRG)
+            (sR, xRG, kRG, output)
         };
 
-        println!("\nCT Mutual Procedure: Round 2 Done. Receiver post to Sender: sR, xRG, kRG");
+        println!("\nCT Mutual Procedure: Round 2 Done. Receiver post to Sender: sR, xRG, kRG, receiver_output");
 
         println!("\nCT Mutual Procedure: Final Round (on sender side)");
 
-        let (s, xG, fee, lock_height, oS) = {
+        let (s, excess_commit, fee, lock_height, oS) = {
             let secp = Secp256k1::with_caps(ContextFlag::Full);
 
             //--- step 1. Calculate message M = fee | lock_height
@@ -207,6 +206,16 @@ $ cargo build --release
 
             //--- step 6. Calculate public key for s: xG = xRG + xSG
             let xG = PublicKey::from_combination(&secp, vec![&xRG, &xSG]).unwrap();
+            let excess_commit = Commitment::from_pubkey(&secp, &xG).unwrap();
+            if true==secp.verify_commit_sum(
+                vec![receiver_output, change_output,
+                     commit(fee, secp.blind_sum(vec![], vec![oS]).unwrap())],
+                vec![input, excess_commit],
+            ){
+                println!("\ntotal sum balance OK:\toutput + change_output + (-offset*G + fee*H) = input + excess");
+            }else{
+                println!("\ntotal sum balance NOK:\toutput + change_output + (-offset*G + fee*H) != input + excess");
+            }
 
             //--- step 7. Verify s against excess values in final transaction using xG
             let result = verify_single(&secp, &s, &msg, Some(&nonce_sum), &xG, false);
@@ -218,13 +227,13 @@ $ cargo build --release
 
             //--- step 8. Create Transaction Kernel Containing:
             //            Signature: s, Public key: xG, fee, lock_height, excess value: oS
-            (s, xG, fee, lock_height, oS)
+            (s, excess_commit, fee, lock_height, oS)
         };
 
-        println!("\nCT Mutual Procedure: Final Round Done. Sender post to mempool: s, xG, fee, lock_height, oS");
+        println!("\nCT Mutual Procedure: Final Round Done. Sender post to mempool: s, 'public excess', fee, lock_height, oS, and input,outputs");
 
-        println!("\ns:\t\t{:?}\nxG:\t\t{:?}\nfee:\t\t{:?}\nlock_height:\t{:?}\noS:\t\t{:?}\n",
-                 s, xG, fee, lock_height, oS);
+        println!("\ns:\t\t{:?}\nxG 2 commit:\t{:?}\nfee:\t\t{:?}\nlock_height:\t{:?}\noS:\t\t{:?}\n",
+                 s, excess_commit, fee, lock_height, oS);
     }
 ```
 </p></details>
@@ -243,19 +252,21 @@ CT Mutual Procedure: Round 2 (on receiver side)
 
 total sum balance OK:	output + change_output + (-offset*G + fee*H) = input + excess
 
-CT Mutual Procedure: Round 2 Done. Receiver post to Sender: sR, xRG, kRG
+CT Mutual Procedure: Round 2 Done. Receiver post to Sender: sR, xRG, kRG, receiver_output
 
 CT Mutual Procedure: Final Round (on sender side)
 Signature 'sR' Verification:	OK
+
+total sum balance OK:	output + change_output + (-offset*G + fee*H) = input + excess
 Signature 's' Verification:	OK
 
-CT Mutual Procedure: Final Round Done. Sender post to mempool: s, xG, fee, lock_height, oS
+CT Mutual Procedure: Final Round Done. Sender post to mempool: s, 'public excess', fee, lock_height, oS, and input,outputs
 
-s:		Signature(5fc08b7947cbf2b94aabaee40befd99298159cdbd42365844e60d4e6077415bf32fc5b37f0174a8f4aa1a12069c82af79e8ccdeb6ca3a63866a1f266b70e4f59)
-xG:		PublicKey(1c6dab6d88b0b1dcab2168404a2e23eee32671e6cebd90c2d8185c05598e86bcb1024a77628be1baf3914da21d5495fe0fab39391ffebc5842aac0908d3ee90a)
+s:		Signature(1e325e06b47adac7ed50c5a70f7c325ca1fbc625a0fc87ab454c1beb6748fde903bc21a4fb65191fdc215bd8c86a933f1c218083ba0b4b8229b209980927af4f)
+xG 2 commit:	Commitment(09fa79bbe28cf054b56c88aaeb16774279d2a13bf8bc2893b33215e5cd624fdde1)
 fee:		8000000
 lock_height:	10000
-oS:		SecretKey(fab3719aeda9d6937ea7cc675ae12bbd7108fc8d30e10bf3b5cb4656176606ff)
+oS:		SecretKey(9b36cb945c4e0c1c4c67697aeb709fb07464b0f77ec5683ac883d5d127fa7ade)
 ```
 
 Explain:
