@@ -299,4 +299,5 @@ In this transaction procedure, if receiver stop at **_Round 2_**, and directly c
 
 **Answer**: Yes. But that's no any benefit for him/her, a transaction with wrong `fee` will be rejected by miner.
 
+**Note**: For a simple demo, the test routine doesn't do the range proof for the output. To add it, it's quite simple, just refer to [[Range Proof|Range-Proof]] page.
 
