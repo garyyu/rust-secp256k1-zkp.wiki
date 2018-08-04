@@ -9,3 +9,4 @@ Welcome to the rust-secp256k1-zkp wiki!
 - [[Range Proof|Range-Proof]]
 - [[Schnorr Signatures|Schnorr-Signatures-(Aggregate-Signatures)]]
 - [[BLS Signatures|BLS-Signatures]]
+- [[CT Mutual Procedure|Confidential-Transaction:-A-Mutual-Cooperation-Procedure]]
