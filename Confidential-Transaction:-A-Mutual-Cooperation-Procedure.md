@@ -45,7 +45,7 @@ On sender side:
 7. Verify **s** against excess values in final transaction using **xG**
 8. Create Transaction Kernel Containing:
    * Signature **s**
-   * Public excess(also as public key) **xG**
+   * Public excess(also as public key), converted from **xG**
    * **fee**
    * **lock_height**
    * excess value **oS**
