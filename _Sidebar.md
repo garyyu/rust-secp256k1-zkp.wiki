@@ -5,7 +5,7 @@
 - [["Subset-Sum" Problem|"Subset-Sum"-Problem]]
 - [[Transaction Aggregation|Transaction-Aggregation]]
 - [[Transaction Cut-Through|Transaction-Cut-Through]]
-- [[Pedersen Formulas|Pedersen-Formulas]]
+- [[Pedersen Formulas Summary|Pedersen-Formulas-Summary]]
 - [[Range Proof|Range-Proof]]
 - [[Schnorr Signatures|Schnorr-Signatures-(Aggregate-Signatures)]]
 - [[BLS Signatures|BLS-Signatures]]
