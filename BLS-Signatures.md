@@ -7,7 +7,8 @@ BLS also has all those nice features which Schnorr Signatures brings: Signature 
 Unlike BLS, Schnorr signatures are very efficient — they can be validated all together and this process is factor of 3 more efficient than ECDSA, this is a big win factor for Schnorr signatures, at least for now.
 
 [update at 4th Aug. 2018]:
-An interesting [BLS signature lib in C++](https://github.com/Chia-Network/bls-signatures), just started for a few days!
+
+An interesting [BLS Signature Lib in C++](https://github.com/Chia-Network/bls-signatures), has just been started for a few days!
 
 
 
