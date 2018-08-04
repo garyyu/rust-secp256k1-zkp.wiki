@@ -258,7 +258,7 @@ lock_height:	10000
 oS:		SecretKey(fab3719aeda9d6937ea7cc675ae12bbd7108fc8d30e10bf3b5cb4656176606ff)
 ```
 
-Some explain:
+Explain:
 * `xS` and `xR` are private keys of sender and receiver, which are used for _Schnorr Signature_.
 * `xS` comes from a special calculation: `xS = roc - ri - offset`, refer to [detail here](https://github.com/garyyu/rust-secp256k1-zkp/wiki/Pedersen-Formulas#5-balanced-form-with-excess-and-offset-1-input-and-2-outputs-plus-1-fee). The receiver only get `xSG` after 1st round cooperation.
 * `xR` is the blinding factor of **_receiver output_**. The sender only get `xRG` after 2nd round cooperation.
