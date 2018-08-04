@@ -48,7 +48,7 @@ On sender side:
    * Public excess(also as public key), converted from **xG**
    * **fee**
    * **lock_height**
-   * excess value **oS**
+   * Offset value **oS**
 
 ## Run Demo Code
 
