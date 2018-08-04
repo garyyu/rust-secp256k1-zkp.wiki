@@ -46,7 +46,11 @@ where splitting normal **_excess_** into 2 parts:
 And finally having these relations among them:
 * `vi = voc + vor + fee`
 * `excess' = (roc-ri-offset)*G + ror*G`, this is very useful for calculating **_public excess_**
-* `change_output + receiver_output + (-offset*G + fee*H) = input + excess'`, this is the final form to check the balance.
+* `change_output + receiver_output + (-offset*G + fee*H) = input + excess'`, this is the final form to check the balance. where:
+  * `change_output = roc*G + voc*H`
+  * `receiver_output = ror*G + vor*H`
+  * `-offset*G + fee*H`, a special commitment only for balance checking
+  * `input = ri*G + vi*H`
 
 In the mutual coordination procedure of a confidential transaction, the sender tell receiver `(roc-ri-offset)*G` which is just one public key, without any private info leaking; the receiver generate secret `ror` and send **_public excess_** as the public key, also without any private info leaking.
 
