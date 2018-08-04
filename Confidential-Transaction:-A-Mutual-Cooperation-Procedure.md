@@ -277,4 +277,12 @@ Explain:
 * `kR` and `kS` are secret nonces of receiver and sender. `nonce_sum = kRG + kSG` is used for aggregated _Schnorr Signature_.
 * In final round, after sender receive `xRG` and _receiver output_, the sender also need check the **_Pedersen Commitment_** balance.
 * The sender's _Schnorr Signature_ `sS` don't need send to receiver.
+* The final signature's done by sender! and the final transaction is published by sender!
+
+Compare to transaction design of original [Mimblewimble protocol](https://github.com/fastgrin/grin/blame/master/doc/MIMBLEWIMBLE.md#L114-L129), above procedure has a big improvement: 
+1. Instead of receiver do the final signature, this improved procedure let sender do that.
+2. Instead of receiver publish the final transaction, this improved procedure let sender do that!
+
+Thanks to **_Schnorr Signature_**, this improved transaction procedure is more reasonable and theoretically more safe than the original protocol. 
+
 
