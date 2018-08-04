@@ -11,3 +11,11 @@ Welcome to the rust-secp256k1-zkp wiki!
 - [[Schnorr Signatures|Schnorr-Signatures-(Aggregate-Signatures)]]
 - [[BLS Signatures|BLS-Signatures]]
 - [[CT Mutual Procedure|Confidential-Transaction:-A-Mutual-Cooperation-Procedure]]
+
+
+If you find this Wiki is useful for you, please **star** it (click that Star button on top right corner), and then find it later from **_Your stars_** menu on your github account.
+
+And welcome to edit this Wiki and/or fork it, to contribute for this repo.
+
+
+
