@@ -28,6 +28,7 @@ then,
 
 But wait! again. As we know, there's a relation for the values:
 * `vi = voc+vor+fee`
+
 If we reveal both `voc` and `vor`, the _input commitment_ obscured value `vi` is forcedly revealed! that will be a disaster on the whole system. So, we give the following limitation:
 * 1st limitation: if `vi` is included in _input commitment_ `ri*G + vi*H1`, `voc` must be included into _change output_ `roc*G + voc*H`
 
