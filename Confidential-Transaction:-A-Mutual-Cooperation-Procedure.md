@@ -271,6 +271,7 @@ oS:		SecretKey(9b36cb945c4e0c1c4c67697aeb709fb07464b0f77ec5683ac883d5d127fa7ade)
 
 Explain:
 * `xS` and `xR` are private keys of sender and receiver, which are used for _Schnorr Signature_.
+* `xG = xSG+xRG` is used as the final signature's public key, this is a typical [[shared signature|Schnorr-Signatures-%28Aggregate-Signatures%29#key-aggregation]].
 * `xS` comes from a special calculation: `xS = roc - ri - offset`, refer to [detail here](https://github.com/garyyu/rust-secp256k1-zkp/wiki/Pedersen-Formulas#5-balanced-form-with-excess-and-offset-1-input-and-2-outputs-plus-1-fee). The receiver get `xSG` only after 1st round cooperation.
 * `xR` is the blinding factor of **_receiver output_**. The sender get `xRG` only after 2nd round cooperation.
 * The receiver need check the **_Pedersen Commitment_** balance, by `change_output + receiver_output + (-offset*G + fee*H) = input + public_excess`, where `public_excess = xRG + xSG`. Refer to [detail here](https://github.com/garyyu/rust-secp256k1-zkp/wiki/Pedersen-Formulas#5-balanced-form-with-excess-and-offset-1-input-and-2-outputs-plus-1-fee).
