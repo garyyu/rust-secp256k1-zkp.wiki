@@ -45,6 +45,10 @@ We can name the 2nd type commitment as **_public transaction_**, in contrast wit
 
 ### Simulation
 
+For the convenient writing, Let's define 2 types of _commitment_:
+1. normal one: `r*G + v*H`, this _commitment_ will be encoded as 33 bytes (refer to [[Pedersen Commitment Demos|Pedersen-Commitment#more-interesting-demos]] for detail)
+2. special one: `r*G || v`, this one will be encoded as 33 bytes + 8 bytes, bind 8 bytes transparent _value_ with 33 bytes commitment.
+
 #### Simulation of _Public Output_
 
 #### Simulation of _Public Transaction_
