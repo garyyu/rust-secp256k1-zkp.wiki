@@ -60,6 +60,6 @@ Total: 30 runs in 21 ms
 Avg: 0.7 ms
 ```
 
-As seen above, the single signature and verification spent 10~50 times compared to ECDSA and Schnorr Signature.
+As seen above, the single signature and verification spent 10~50 times compared to ECDSA and Schnorr Signature. The reference bench test of latter is [[here|Schnorr-Signatures-(Aggregate-Signatures)#second-demo-efficient-computation]]
 
 
