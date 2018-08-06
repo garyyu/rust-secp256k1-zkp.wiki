@@ -12,4 +12,4 @@
 - [[CT Mutual Procedure|Confidential-Transaction:-A-Mutual-Cooperation-Procedure]]
 
 **Researches**
-- [[Commitment w/t Range Proof|Commitment-w-t-Range-Proof]]
+- [[Commitment w/t Range Proof|Commitment-without-Range-Proof]]
