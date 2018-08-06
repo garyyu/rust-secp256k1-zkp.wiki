@@ -258,6 +258,35 @@ Let's have a compare between ECDSA and Schnorr Signature.
             println!("spent time:\t{}(s)/({} verify)", used_time, LENGTH);
         }
     }
+
+    #[test]
+    fn bench_aggsig_check_with_pubnonce_efficiency() {
+        let secp = Secp256k1::with_caps(ContextFlag::Full);
+        let (sk, pk) = secp.generate_keypair(&mut thread_rng()).unwrap();
+
+        let mut msg = [0u8; 32];
+        thread_rng().fill_bytes(&mut msg);
+        let msg = Message::from_slice(&msg).unwrap();
+
+        let secnonce = export_secnonce_single(&secp).unwrap();
+        let pubnonce = PublicKey::from_secret_key(&secp, &secnonce).unwrap();
+
+        let sig=sign_single(&secp, &msg, &sk, Some(&secnonce), Some(&pubnonce), Some(&pubnonce)).unwrap();
+
+        let now = SystemTime::now();
+
+        let mut ok_count = 0;
+        for _ in 1..LENGTH+1 {
+            if true == verify_single(&secp, &sig, &msg, Some(&pubnonce), &pk, false){
+                ok_count += 1;
+            }
+        }
+        println!("aggsig check ok:\t{}/{}", ok_count, LENGTH);
+        if let Ok(elapsed) = now.elapsed() {
+            let used_time = elapsed.as_secs();
+            println!("spent time:\t{}(s)/({} verify with pubnonce)", used_time, LENGTH);
+        }
+    }
 ```
 
 </p></details>
@@ -278,6 +307,9 @@ running 2 tests
 spent time:	12(s)/(100000 signing)
 aggsig check ok:	100000/100000
 spent time:	16(s)/(100000 verify)
+aggsig check ok:	100000/100000
+spent time:	13(s)/(100000 verify with pubnonce)
+
 ```
 
 As we can see, the Schnorr Signature is little bit faster than ECDSA, for single signature and verification.
