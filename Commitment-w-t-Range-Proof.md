@@ -32,5 +32,24 @@ But wait! again. As we know, there's a relation for the values:
 If we reveal both `voc` and `vor`, the _input commitment_ obscured value `vi` is forcedly revealed! that will be a disaster on the whole system. So, we give the following limitation:
 * 1st limitation: if `vi` is included in _input commitment_ `ri*G + vi*H1`, `voc` must be included into _change output_ `roc*G + voc*H`
 
+### Summary
+To summarize the above analysis, we conclude 2 types of _pedersen commitment w/t range proof_:
+1. `(ri*G+vi*H) + (excess'+offset*G) = (roc*G+voc*H) + (ror*G+0*H) + (vor+fee)*H`
+2. `(ri*G+0*H) + excess'+ (offset*G+(vi-vor-fee)*H) = (roc*G+voc*H) + (ror*G+0*H)`
+
+The 1st type commitment is useful for an use case that the sender want to generate a **_public output_** for example as a donation, but still have confidential protection on the _input commitment_ and the _change output_.
+
+The 2nd type commitment will gain a lot (~8 times) on the chain throughput, with a loss on the transaction confidentiality, but still feasible to transaction cut-through (merging transactions across blocks, one of the excellent features of Mimblewimble protocol, for a compressed blockchain history).
+
+We can name the 2nd type commitment as **_public transaction_**, in contrast with **_confidential transaction_**. The _public transaction_ is more popular for small high-frequency daily transaction. Thanks for dismissing the range proof, we could have a much lower transaction fee for _public transaction_ than _confidential transaction_.
+
+### Simulation
+
+#### Simulation of _Public Output_
+
+#### Simulation of _Public Transaction_
+
+ 
+
 (To Be Continued)
 
