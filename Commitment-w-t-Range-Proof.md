@@ -51,6 +51,241 @@ For the convenient writing, Let's define 2 types of _commitment_:
 
 #### Simulation of _Public Output_
 
+Design:
+* Let `xS` and `xR` are private keys of sender and receiver, which are used for _Schnorr Signature_.
+* `xG = xSG+xRG` is used as the final signature's public key, this is a typical [[shared signature|Schnorr-Signatures-(Aggregate-Signatures)#key-aggregation]].
+* `xS` comes from calculation: `xS = roc - ri - offset`.
+* `xR` is the blinding factor of **_receiver output_**.
+* The receiver need check the **_Pedersen Commitment_** balance, by `change_output + receiver_output + (-offset*G + (vor+fee)*H) = input + public_excess`, where `public_excess = xRG + xSG`. Refer to [detail here](https://github.com/garyyu/rust-secp256k1-zkp/wiki/Pedersen-Formulas#5-balanced-form-with-excess-and-offset-1-input-and-2-outputs-plus-1-fee).
+* `kR` and `kS` are secret nonces of receiver and sender. `nonce_sum = kRG + kSG` is used for aggregated _Schnorr Signature_.
+* The sign message is `fee || lock_height`.
+* Instead of put `public_excess` (i.e. `xG`) as the _public key_ of the signature in _transaction kernel_, we publish both `xSG` and `xRG` into the _transaction kernel_. `xRG` is just another copy of **_receiver output_** commitment.
+* When validating this transaction, miner need one more step to verify: `xRG` in _transaction kernel_ must equal to **_receiver output_** commitment.
+
+<details>
+  <summary>Source Code (Click to expand)</summary>
+  <p>
+<!-- the above p cannot start right at the beginning of the line and is mandatory for everything else to work -->
+
+```Rust
+    #[test]
+    #[allow(non_snake_case)]
+    fn simulate_public_output() {
+
+        fn commit(value: u64, blinding: SecretKey) -> Commitment {
+            let secp = Secp256k1::with_caps(ContextFlag::Commit);
+            secp.commit(value, blinding).unwrap()
+        }
+
+        println!("\nCT Mutual Procedure: Round 1 (on sender side)");
+
+        let sender_sk; // private key of sender
+        let sender_kS; // secretnonce of sender
+
+        let (input,change_output,fee,amount,lock_height,kSG,xSG,oS) = {
+
+            let secp = Secp256k1::with_caps(ContextFlag::Full);
+
+            let in_amount:  u64 = 10 * 1_000_000_000;
+            let out_amount: u64 =  8 * 1_000_000_000;
+
+            //--- step 2. Set lock_height for transaction kernel (current chain height)
+            let lock_height: u64 = 10_000;   // just for example
+
+            //--- step 3. Select inputs using desired selection strategy
+            //simulate an UTXO as the input
+            let blinding_input = SecretKey::new(&secp, &mut OsRng::new().unwrap());
+            let input = commit(in_amount, blinding_input);
+
+            //--- step 7. Skipped.
+            //--- step 8. Calculate fee: tx_weight * 1_000_000 nG
+            let fee: u64 = 8 * 1_000_000;
+
+            //--- step 4. Create change_output
+            //--- step 5. Select blinding factor for change_output
+            let blinding_change_output = SecretKey::new(&secp, &mut OsRng::new().unwrap());
+            let change_output = commit(in_amount-out_amount-fee, blinding_change_output);
+
+            //--- step 9. Calculate total blinding excess sum xS1 (private scalar), for all inputs(-) and outputs(+)
+            let xS1 = secp.blind_sum(vec![blinding_change_output], vec![blinding_input]).unwrap();
+
+            //--- step 10. Select a random nonce kS (private scalar)
+            let kS = SecretKey::new(&secp, &mut OsRng::new().unwrap());
+
+            //--- step 11. Subtract random value oS (kernel offset) from xS1. Calculate xS = xS1 - oS
+            let oS = SecretKey::new(&secp, &mut OsRng::new().unwrap());
+            let xS = secp.blind_sum(vec![xS1], vec![oS]).unwrap();
+
+            sender_sk = xS; // save for final round
+            sender_kS = kS; // save for final round
+
+            //--- step 12. Multiply xS and kS by generator G to create public curve points xSG and kSG
+            let xSG = PublicKey::from_secret_key(&secp, &xS).unwrap();
+            let kSG = PublicKey::from_secret_key(&secp, &kS).unwrap();
+
+            //--- step 13. Add values to Slate for passing to other participants: UUID, inputs, change_outputs, fee, amount, lock_height, kSG, xSG, oS
+            (input,change_output,fee,out_amount,lock_height,kSG,xSG,oS)
+        };
+
+        println!("\nCT Mutual Procedure: Round 1 Done. Sender post to Receiver: inputs, change_outputs, fee, amount, lock_height, kSG, xSG, oS");
+
+        println!("\nCT Mutual Procedure: Round 2 (on receiver side)");
+
+        let (sR, xRG, kRG, receiver_output) = {
+            let secp = Secp256k1::with_caps(ContextFlag::Full);
+
+            //--- step 1. Check fee against number of inputs, change_outputs +1 * receiver_output)
+            //skipped.
+
+            //--- step 2. Create receiver_output
+            //--- step 3. Choose random blinding factor for receiver_output xR (private scalar)
+            let xR = SecretKey::new(&secp, &mut OsRng::new().unwrap());
+            let output = commit(0, xR);
+
+            //--- step 4. Calculate message M = fee | lock_height
+            let msg = Message::from_slice(&kernel_sig_msg(fee, lock_height)).unwrap();
+
+            //--- step 5. Choose random nonce kR (private scalar)
+            let kR = SecretKey::new(&secp, &mut OsRng::new().unwrap());
+
+            //--- step 6. Multiply xR and kR by generator G to create public curve points xRG and kRG
+            let xRG = PublicKey::from_secret_key(&secp, &xR).unwrap();
+            let kRG = PublicKey::from_secret_key(&secp, &kR).unwrap();
+
+            let xG = PublicKey::from_combination(&secp, vec![&xRG, &xSG]).unwrap();
+            let excess_commit = Commitment::from_pubkey(&secp, &xG).unwrap();
+            if true==secp.verify_commit_sum(
+                vec![output, change_output,
+                     commit(amount+fee, secp.blind_sum(vec![], vec![oS]).unwrap())],
+                vec![input, excess_commit],
+            ){
+                println!("\ntotal sum balance OK:\toutput + change_output + (-offset*G + fee*H) = input + excess");
+            }else{
+                println!("\ntotal sum balance NOK:\toutput + change_output + (-offset*G + fee*H) != input + excess");
+            }
+
+            //--- step 7. Compute Schnorr challenge e = SHA256(M | kRG + kSG)
+            //--- step 8. Compute Recipient Schnorr signature sR = kR + e * xR
+            let nonce_sum = PublicKey::from_combination(&secp, vec![&kRG, &kSG]).unwrap();
+            let sR = sign_single(&secp, &msg, &xR, Some(&kR), Some(&nonce_sum), Some(&nonce_sum)).unwrap();
+
+            //--- step 9. Add sR, xRG, kRG to Slate
+            //--- step 10. Create wallet output function rF that stores receiver_output in wallet
+            //             with status "Unconfirmed" and identifying transaction log entry TR linking
+            //             receiver_output with transaction.
+
+            (sR, xRG, kRG, output)
+        };
+
+        println!("\nCT Mutual Procedure: Round 2 Done. Receiver post to Sender: sR, xRG, kRG, receiver_output");
+
+        println!("\nCT Mutual Procedure: Final Round (on sender side)");
+
+        let (s, _excess_commit, fee, lock_height, oS) = {
+            let secp = Secp256k1::with_caps(ContextFlag::Full);
+
+            //--- step 1. Calculate message M = fee | lock_height
+            let msg = Message::from_slice(&kernel_sig_msg(fee, lock_height)).unwrap();
+
+            //--- step 2. Compute Schnorr challenge e = SHA256(M | kRG + kSG)
+            //--- step 3. Verify sR by verifying kRG = sRG - e * xRG
+            let nonce_sum = PublicKey::from_combination(&secp, vec![&kRG, &kSG]).unwrap();
+            let result = verify_single(&secp, &sR, &msg, Some(&nonce_sum), &xRG, true);
+            if true==result {
+                println!("Signature 'sR' Verification:\tOK");
+            }else{
+                println!("Signature 'sR' Verification:\tNOK");
+            }
+
+            //--- step 4. Compute Sender Schnorr signature sS = kS + e * xS
+            let xS = sender_sk; // load sender's private key , which is saved in 1st round
+            let kS = sender_kS; // load sender's secret nonce, which is saved in 1st round
+            let sS = sign_single(&secp, &msg, &xS, Some(&kS), Some(&nonce_sum), Some(&nonce_sum)).unwrap();
+
+            //--- step 5. Calculate final signature s = (sS+sR, kSG+kRG)
+            let sig_vec = vec![&sR, &sS];
+            let s = add_signatures_single(&secp, sig_vec, &nonce_sum).unwrap();
+
+            //--- step 6. Calculate public key for s: xG = xRG + xSG
+            let xG = PublicKey::from_combination(&secp, vec![&xRG, &xSG]).unwrap();
+            let excess_commit = Commitment::from_pubkey(&secp, &xG).unwrap();
+            if true==secp.verify_commit_sum(
+                vec![receiver_output, change_output,
+                     commit(amount+fee, secp.blind_sum(vec![], vec![oS]).unwrap())],
+                vec![input, excess_commit],
+            ){
+                println!("\ntotal sum balance OK:\toutput + change_output + (-offset*G + fee*H) = input + excess");
+            }else{
+                println!("\ntotal sum balance NOK:\toutput + change_output + (-offset*G + fee*H) != input + excess");
+            }
+
+            //--- step 7. Verify s against excess values in final transaction using xG
+            let result = verify_single(&secp, &s, &msg, Some(&nonce_sum), &xG, false);
+            if true==result {
+                println!("Signature 's' Verification:\tOK");
+            }else{
+                println!("Signature 's' Verification:\tNOK");
+            }
+
+            //--- step 8. Create Transaction Kernel Containing:
+            //            Signature: s, Public key: xG, fee, lock_height, excess value: oS
+            (s, excess_commit, fee, lock_height, oS)
+        };
+
+        println!("\nCT Mutual Procedure: Final Round Done. Sender post to mempool: s, 'public excess', fee, lock_height, oS, and input,outputs");
+
+        let secp = Secp256k1::with_caps(ContextFlag::Commit);
+        println!("\ns:\t\t{:?}\nxSG 2 commit:\t{:?}\nxRG 2 commit:\t{:?}\nfee:\t\t{:?}\nlock_height:\t{:?}\noS:\t\t{:?}\n",
+                 s,
+                 Commitment::from_pubkey(&secp, &xSG).unwrap(),
+                 Commitment::from_pubkey(&secp, &xRG).unwrap(),
+                 fee, lock_height, oS);
+
+        println!("\nReceiver Output Commit:\t{:?}\nValue:\t{:?}", receiver_output, amount);
+    }
+```
+</p></details>
+
+
+And here is the running result:
+
+```
+$ cargo test --release simulate_public_output -- --nocapture
+
+running 1 test
+
+CT Mutual Procedure: Round 1 (on sender side)
+
+CT Mutual Procedure: Round 1 Done. Sender post to Receiver: inputs, change_outputs, fee, amount, lock_height, kSG, xSG, oS
+
+CT Mutual Procedure: Round 2 (on receiver side)
+
+total sum balance OK:	output + change_output + (-offset*G + fee*H) = input + excess
+
+CT Mutual Procedure: Round 2 Done. Receiver post to Sender: sR, xRG, kRG, receiver_output
+
+CT Mutual Procedure: Final Round (on sender side)
+Signature 'sR' Verification:	OK
+
+total sum balance OK:	output + change_output + (-offset*G + fee*H) = input + excess
+Signature 's' Verification:	OK
+
+CT Mutual Procedure: Final Round Done. Sender post to mempool: s, 'public excess', fee, lock_height, oS, and input,outputs
+
+s:		Signature(b6d56564403bcd76289d9a2f59d56704b2e47fd01ce4cd2d00917cbddb2e63bcdda4ba49867cf6d5e707c34b52679675e1fc47bfd3f7f6e03a58f62ea14c1cbe)
+xSG 2 commit:	Commitment(085f3b5ec0e27ca324c45bbb809f48dddbcca8c8ee7b00e4159f2d3b94ca724ec3)
+xRG 2 commit:	Commitment(0895bc73cd32bde1609bb54260266d16cc3abcd2f2b832fd6d63e066fc22ed0aed)
+fee:		8000000
+lock_height:	10000
+oS:		SecretKey(70a61bd021ed04c818ebb0fb09c153631344fe93b1a6f1feb1ba8ace1a5c62fe)
+
+
+Receiver Output Commit:	Commitment(0895bc73cd32bde1609bb54260266d16cc3abcd2f2b832fd6d63e066fc22ed0aed)
+Value:	8000000000
+```
+
+From this simulation, we see another drawback: _public output_ commitment must have a duplicate copy in _transaction kernel_, because there will be no mapping relationship between _output_ and _transaction kernel_ once a transaction is included into a block. If only put `xSG` into the _kernel_, we can't do signature verification without `xRG` (although `xRG` / _receiver output_ is there in a block, we can't find it; or after cut-through, _receiver output_ could have been removed); if just put `xG` (i.e. _public excess_) into the _kernel_, the commitment balance checking will not require _receiver output_ to attend, we can't guarantee the _receiver output_ commitment has `v=0` in its form `r*G+v*H`.
+
 #### Simulation of _Public Transaction_
 
  
