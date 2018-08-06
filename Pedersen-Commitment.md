@@ -126,6 +126,11 @@ running 1 test
 0*G+3*H:	Commitment(085ef47fcde840a435e831bbb711d466fc1ee160da3e15437c6c469a3a40daacaa)
 ```
 
+But, again, why above commitment show the compressed form of _EC_ point has _0x08_ and _0x9b_ as first byte? instead of _0x02_ or _0x03_.
+
+**Answer** to above question:
+* Refer to the [source code](https://github.com/garyyu/secp256k1-zkp/blob/testnet3/src/modules/commitment/main_impl.h#L14-L27), 9 (hex `0x09`) represent _Y_ is even, and 8 (hex `0x08`) represent _Y_ is odd. That's just a hardcoded definition in this _secp256k1-zkp_ lib.
+
 And then, What will _Pedersen Commitment_ `r*G + v*H` look like if _v=0_ and _r=1,2,3..._?
 <details>
   <summary>Source Code (Click to expand)</summary>
