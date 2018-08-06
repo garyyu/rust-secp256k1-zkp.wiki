@@ -159,9 +159,9 @@ Design:
                      commit(amount+fee, secp.blind_sum(vec![], vec![oS]).unwrap())],
                 vec![input, excess_commit],
             ){
-                println!("\ntotal sum balance OK:\toutput + change_output + (-offset*G + fee*H) = input + excess");
+                println!("\ntotal sum balance OK:\toutput + change_output + (-offset*G + (amount+fee)*H) = input + excess");
             }else{
-                println!("\ntotal sum balance NOK:\toutput + change_output + (-offset*G + fee*H) != input + excess");
+                println!("\ntotal sum balance NOK:\toutput + change_output + (-offset*G + (amount+fee)*H) != input + excess");
             }
 
             //--- step 7. Compute Schnorr challenge e = SHA256(M | kRG + kSG)
@@ -214,9 +214,9 @@ Design:
                      commit(amount+fee, secp.blind_sum(vec![], vec![oS]).unwrap())],
                 vec![input, excess_commit],
             ){
-                println!("\ntotal sum balance OK:\toutput + change_output + (-offset*G + fee*H) = input + excess");
+                println!("\ntotal sum balance OK:\toutput + change_output + (-offset*G + (amount+fee)*H) = input + excess");
             }else{
-                println!("\ntotal sum balance NOK:\toutput + change_output + (-offset*G + fee*H) != input + excess");
+                println!("\ntotal sum balance NOK:\toutput + change_output + (-offset*G + (amount+fee)*H) != input + excess");
             }
 
             //--- step 7. Verify s against excess values in final transaction using xG
@@ -267,7 +267,7 @@ CT Mutual Procedure: Round 2 Done. Receiver post to Sender: sR, xRG, kRG, receiv
 CT Mutual Procedure: Final Round (on sender side)
 Signature 'sR' Verification:	OK
 
-total sum balance OK:	output + change_output + (-offset*G + fee*H) = input + excess
+total sum balance OK:	output + change_output + (-offset*G + (amount+fee)*H) = input + excess
 Signature 's' Verification:	OK
 
 CT Mutual Procedure: Final Round Done. Sender post to mempool: s, 'public excess', fee, lock_height, oS, and input,outputs
@@ -288,6 +288,8 @@ From this simulation, we see another drawback: _public output_ commitment must h
 
 * If only put `xSG` into the _kernel_, we can't do signature verification without `xRG` (although `xRG` / _receiver output_ is there in a block, we can't find it; or after cut-through, _receiver output_ could have been removed)
 * If just put `xG` (i.e. _public excess_) into the _kernel_, the commitment balance checking will not require _receiver output_ to attend, we can't guarantee the _receiver output_ commitment has `v=0` in its form `r*G+v*H`.
+
+In case of multiple public _receiver output_, each _public output_ has a duplicate commitment embedded into _transaction kernel_.
 
 #### Simulation of _Public Transaction_
 
