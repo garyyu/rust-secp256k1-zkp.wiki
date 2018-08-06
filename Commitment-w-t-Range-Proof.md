@@ -35,7 +35,7 @@ If we reveal both `voc` and `vor`, the _input commitment_ obscured value `vi` is
 ### Summary
 To summarize the above analysis, we conclude 2 types of _pedersen commitment w/t range proof_:
 1. `(ri*G+vi*H) + (excess'+offset*G) = (roc*G+voc*H) + (ror*G+0*H) + (vor+fee)*H`
-2. `(ri*G+0*H) + excess'+ (offset*G+(vi-vor-fee)*H) = (roc*G+voc*H) + (ror*G+0*H)`
+2. `(ri*G+0*H) + excess'+ (offset*G+(vi-vor-voc-fee)*H) = (roc*G+0*H) + (ror*G+0*H)`
 
 The 1st type commitment is useful for an use case that the sender want to generate a **_public output_** for example as a donation, but still have confidential protection on the _input commitment_ and the _change output_.
 
@@ -49,7 +49,7 @@ For the convenient writing, Let's define 2 types of _commitment_:
 1. normal one: `r*G + v*H`, this _commitment_ will be encoded as 33 bytes (refer to [[Pedersen Commitment Demos|Pedersen-Commitment#more-interesting-demos]] for detail)
 2. special one: `r*G || v`, this one will be encoded as 33 bytes + 8 bytes, bind 8 bytes transparent _value_ with 33 bytes commitment.
 
-#### Simulation of _Public Output_
+#### 1. Simulation of _Public Output_
 
 Design:
 * Let `xS` and `xR` are private keys of sender and receiver, which are used for _Schnorr Signature_.
@@ -291,7 +291,7 @@ From this simulation, we see another drawback: _public output_ commitment must h
 
 In case of multiple public _receiver output_, each _public output_ has a duplicate commitment embedded into _transaction kernel_.
 
-#### Simulation of _Public Transaction_
+#### 2. Simulation of _Public Transaction_
 
  
 
