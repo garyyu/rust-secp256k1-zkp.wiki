@@ -15,7 +15,7 @@ To dismiss the output commitment range proof, we give 1st modification on above 
 (ri*G+vi*H) + (excess'+offset*G) = (roc*G+0*H) + (ror*G+0*H) + (voc+vor+fee)*H
 ```
 where
-* `(voc+vor+fee)*H` means all outputs without range proof must be transparently included into the transaction kernel, just like `fee`, both `voc` and `vor` are encoded as transparent parameter, and signed with `excess'`.
+* `(voc+vor+fee)*H` means all output values without range proof must be transparently included into the transaction kernel, just like `fee`, both `voc` and `vor` are encoded as transparent parameter, and signed with `excess'`.
 * `roc*G+0*H` is the _change output_ commitment.
 * `ror*G+0*H` is the _receiver output_ commitment.
 
