@@ -41,7 +41,7 @@ The 1st type commitment is useful for an use case that the sender want to genera
 
 The 2nd type commitment will gain a lot (~8 times) on the chain throughput, with a loss on the transaction confidentiality, but still feasible to transaction cut-through (merging transactions across blocks, one of the excellent features of Mimblewimble protocol, for a compressed blockchain history).
 
-We can name the 2nd type commitment as **_public transaction_**, in contrast with **_confidential transaction_**. The _public transaction_ is more popular for small high-frequency daily transaction. Thanks for dismissing the range proof, we could have a much lower transaction fee for _public transaction_ than _confidential transaction_.
+We can name the 2nd type commitment as **_public transaction_**, in contrast with **_confidential transaction_**. The _public transaction_ is more popular for small high-frequency daily transaction. Thanks for dismissing the range proof, when we gain the higher throughput capacity, we could have another attractive gain: a much lower transaction fee for _public transaction_ than _confidential transaction_, up to ~1/8.
 
 ### Simulation
 
