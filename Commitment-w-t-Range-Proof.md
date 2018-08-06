@@ -284,7 +284,10 @@ Receiver Output Commit:	Commitment(0895bc73cd32bde1609bb54260266d16cc3abcd2f2b83
 Value:	8000000000
 ```
 
-From this simulation, we see another drawback: _public output_ commitment must have a duplicate copy in _transaction kernel_, because there will be no mapping relationship between _output_ and _transaction kernel_ once a transaction is included into a block. If only put `xSG` into the _kernel_, we can't do signature verification without `xRG` (although `xRG` / _receiver output_ is there in a block, we can't find it; or after cut-through, _receiver output_ could have been removed); if just put `xG` (i.e. _public excess_) into the _kernel_, the commitment balance checking will not require _receiver output_ to attend, we can't guarantee the _receiver output_ commitment has `v=0` in its form `r*G+v*H`.
+From this simulation, we see another drawback: _public output_ commitment must have a duplicate copy in _transaction kernel_, because there will be no mapping relationship between _output_ and _transaction kernel_ once a transaction is included into a block. Reasons for this duplication:
+
+* If only put `xSG` into the _kernel_, we can't do signature verification without `xRG` (although `xRG` / _receiver output_ is there in a block, we can't find it; or after cut-through, _receiver output_ could have been removed)
+* If just put `xG` (i.e. _public excess_) into the _kernel_, the commitment balance checking will not require _receiver output_ to attend, we can't guarantee the _receiver output_ commitment has `v=0` in its form `r*G+v*H`.
 
 #### Simulation of _Public Transaction_
 
