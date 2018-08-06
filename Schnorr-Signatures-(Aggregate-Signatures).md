@@ -303,7 +303,7 @@ spent time:	17(s)/(100000 verify)
 
 $ cargo test --release  bench_aggsig -- --nocapture
 
-running 2 tests
+running 3 tests
 spent time:	12(s)/(100000 signing)
 aggsig check ok:	100000/100000
 spent time:	16(s)/(100000 verify)
