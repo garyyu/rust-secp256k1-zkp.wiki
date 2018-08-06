@@ -26,7 +26,7 @@ Let's take a look at what's the exact value of _G_ and _H_ in _Pedersen Commitme
     * 0a 79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798
 * _H_ definition:
   * In _compressed form_ as [reference code here](https://github.com/garyyu/rust-secp256k1-zkp/blob/master/src/constants.rs#L98-L105):
-    * 11 50929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0
+    * 0b 50929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0
 
 **Note**:
 
@@ -38,9 +38,11 @@ Let's take a look at what's the exact value of _G_ and _H_ in _Pedersen Commitme
 
 * According to [Bitcoin WiKi](https://en.bitcoin.it/wiki/Secp256k1), above _EC_ base point _G_ is same as Bitcoin.
 
-* About **compressed form** of _EC_ point. The EC point (_X_, _Y_) serialization is _04_+_X_+_Y_ as uncompressed, and (_02_+_X_ as compressed if _Y_ is even), and (_03_+_X_ as compressed if _Y_ is odd). But, wait, why above links show the compressed form of _G_ and _H_ has _0x0a_ and _0x11_ as first byte? instead of _0x02_ or _0x03_.
+* About **compressed form** of _EC_ point. The EC point (_X_, _Y_) serialization is _04_+_X_+_Y_ as uncompressed, and (_02_+_X_ as compressed if _Y_ is even), and (_03_+_X_ as compressed if _Y_ is odd). But, wait, why above links show the compressed form of _G_ and _H_ has _0x0a_ and _0x0b_ as first byte? instead of _0x02_ or _0x03_.
 
-TBC
+**Answer** to above question:
+* For `G`, refer to the [source code](https://github.com/garyyu/secp256k1-zkp/blob/testnet3/src/modules/generator/main_impl.h#L43-L56), 11 (hex `0x0B`) represent _Y_ is even, and 10 (hex `0x0A`) represent _Y_ is odd. That's just a hardcoded definition in this _secp256k1-zkp_ lib.
+* For `H`, refer to the [source code](https://github.com/garyyu/secp256k1-zkp/blob/testnet3/src/modules/generator/main_impl.h#L34-L35), same for odd/even definition.
 
 ## Run Code to Check
 
@@ -81,7 +83,7 @@ G in compressed form:
 	Commitment(0a79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798)
 
 H in compressed form:
-	Commitment(1150929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0)
+	Commitment(0b50929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0)
 ```
 
 ## More Interesting Demos
