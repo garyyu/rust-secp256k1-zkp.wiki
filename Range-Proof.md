@@ -486,6 +486,8 @@ From above test results, it need average **40ms** for a verification and **80ms*
 
 That's a little bit higher than expectation! In case of 50 millions of UTXO, that need about 23 days to complete all the range proof verification, on my poor old MacBook Air; suppose a brand new computer is as 5 times faster as mine, that still need 4.6 days!
 
-So, in my view, the current range proof implementation is one of most important bottlenecks for those chains which adopt this range proof scheme. 
+So, in my view, the current range proof implementation is one of most important bottlenecks for those chains which adopt this range proof scheme.
+
+At least, a multiple threads optimization should be used for range proof verification. 
 
 
