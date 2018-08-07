@@ -540,6 +540,5 @@ Change Output Commit:	Commitment(09eb8eadceeaa5e7b09775867a4e68b71cf6bbe383cd239
 Value:	1992000000
 ```
  
-
-(To Be Continued)
+Let's look back above **_public transaction_**, this simulation is just like a pure game, and no practical value on it. Because in _public transaction_, the published _public output_ is just some address which is quite same as Bitcoin address! and all those `excess'`, `offset`, and _Shared Signature_ are not necessary at all. I will discuss details at next page.
 
