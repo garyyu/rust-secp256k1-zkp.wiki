@@ -176,7 +176,7 @@ $ cargo test test_demo_fraud_transactions -- --nocapture
 ## More Interesting Demos
 Now let's go to more detail about _range proof_. 
 
-### A simple demo about creating a Range Proof
+### 1. A simple demo about creating a Range Proof
 
 Firstly, a simple demo about how to create a _range proof_. **Note**: we only demo the _Bullet Proof_ here since it has much smaller size than _range proof_.
 
@@ -375,7 +375,117 @@ Verification:	ProofRange {
 ```
 
 
+### 2. Performance Issue of Range Proof
+
+Both the range proof creation and verification are heavy computation. Let's have a bench test to demo this:
+
+<details>
+  <summary>Source Code (Click to expand)</summary>
+  <p>
+<!-- the above p cannot start right at the beginning of the line and is mandatory for everything else to work -->
+
+```Rust
+    #[test]
+    fn bench_bullet_proof_wt_extra() {
+        const BP_LENGTH: usize = 1_000;
+
+        let secp = Secp256k1::with_caps(ContextFlag::Commit);
+        let blinding = SecretKey::new(&secp, &mut OsRng::new().unwrap());
+        let value = 12345678;
+        let commit = secp.commit(value, blinding).unwrap();
+
+        let mut now = SystemTime::now();
+        let mut bullet_proof = secp.bullet_proof(value, blinding, blinding, None);
+
+        for _ in 1..BP_LENGTH+1 {
+            bullet_proof = secp.bullet_proof(value, blinding, blinding, None);
+        }
+
+        if let Ok(elapsed) = now.elapsed() {
+            let used_time = elapsed.as_secs();
+            println!("spent time:\t{}(s)/({} bullet proof)", used_time, BP_LENGTH);
+        }
+
+        now = SystemTime::now();
+        let mut ok_count = 0;
+        for _ in 1..BP_LENGTH+1 {
+            let proof_range = secp.verify_bullet_proof(commit, bullet_proof, None).unwrap();
+            if proof_range.min==0{
+                ok_count += 1;
+            }
+        }
+        println!("verify_bullet_proof ok:\t{}/{}", ok_count, BP_LENGTH);
+        if let Ok(elapsed) = now.elapsed() {
+            let used_time = elapsed.as_secs();
+            println!("spent time:\t{}(s)/({} verify bullet proof)", used_time, BP_LENGTH);
+        }
+    }
 
 
+    #[test]
+    fn bench_bullet_proof_with_extra_msg() {
+        const BP_LENGTH: usize = 1_000;
+
+        let extra_data = [0u8;64].to_vec();
+
+        let secp = Secp256k1::with_caps(ContextFlag::Commit);
+        let blinding = SecretKey::new(&secp, &mut OsRng::new().unwrap());
+        let value = 12345678;
+        let commit = secp.commit(value, blinding).unwrap();
+
+        let mut now = SystemTime::now();
+        let mut bullet_proof = secp.bullet_proof(value, blinding, blinding, Some(extra_data.clone()));
+
+        for _ in 1..BP_LENGTH+1 {
+            bullet_proof = secp.bullet_proof(value, blinding, blinding, Some(extra_data.clone()));
+        }
+
+        if let Ok(elapsed) = now.elapsed() {
+            let used_time = elapsed.as_secs();
+            println!("spent time:\t{}(s)/({} bullet proof with extra msg)", used_time, BP_LENGTH);
+        }
+
+        now = SystemTime::now();
+        let mut ok_count = 0;
+        for _ in 1..BP_LENGTH+1 {
+            let proof_range = secp.verify_bullet_proof(commit, bullet_proof, Some(extra_data.clone())).unwrap();
+            if proof_range.min==0{
+                ok_count += 1;
+            }
+        }
+        println!("verify_bullet_proof ok:\t{}/{}", ok_count, BP_LENGTH);
+        if let Ok(elapsed) = now.elapsed() {
+            let used_time = elapsed.as_secs();
+            println!("spent time:\t{}(s)/({} verify bullet proof with extra msg)", used_time, BP_LENGTH);
+        }
+    }
+```
+</p></details>
+
+Running result:
+
+```
+$ cargo test --release bench_bullet_proof_wt_extra -- --nocapture
+
+running 1 test
+test bench::tests::bench_bullet_proof_wt_extra ...
+spent time:	81(s)/(1000 bullet proof)
+verify_bullet_proof ok:	1000/1000
+spent time:	40(s)/(1000 verify bullet proof)
+
+$ cargo test --release bench_bullet_proof_with_extra_msg -- --nocapture
+
+running 1 test
+test bench::tests::bench_bullet_proof_with_extra_msg ... test bench::tests::bench_bullet_proof_with_extra_msg has been running for over 60 seconds
+spent time:	80(s)/(1000 bullet proof with extra msg)
+verify_bullet_proof ok:	1000/1000
+spent time:	41(s)/(1000 verify bullet proof with extra msg)
+```
+
+From above test results, it need average **40ms** for a verification and **80ms** for a creation, on a MacBook Air (Early 2015). As a compare, the ECDSA signature spent average 0.14ms for a signature and 0.17ms for a signature verification, on same computer.
+
+That's a little bit higher than expectation! In case of 50 millions of UTXO, that need about 23 days to complete all the range proof verification, on my poor old MacBook Air; suppose a brand new computer is as 5 times faster as mine, that still need 4.6 days!
+
+So, in my view, the current range proof implementation is one of most important bottlenecks for those chains which adopt this range proof scheme. 
 
 
