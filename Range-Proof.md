@@ -375,7 +375,7 @@ Verification:	ProofRange {
 ```
 
 
-### 2. Performance Issue of Range Proof
+### 2. Performance Test of Single Range Proof
 
 Both the range proof creation and verification are heavy computation. Let's have a bench test to demo this:
 
@@ -491,7 +491,7 @@ That's why a **_Batch Verification_** is needed! According to [this announcement
 >
 > This means that two 64-bit rangeproofs can be validated in under 2.7 ms, or 1.3 ms per range. A thousand rangeproofs can be validated in 239 ms, or 0.24 ms per range, which is a 23x improvement over the old proofs. But it still gets better, because of aggregation. A thousand 8-fold aggregates (so 8000 ranges total) can be validated in 588 ms, or 74 microseconds per range, or a 78x improvement over the old rangeproofs.
 
-### 2. Batch Verification of Range Proof
+### 3. Batch Verification of Range Proof
 
 Let's have a bench test to demo this batch verification:
 
