@@ -56,7 +56,7 @@ sum with k2*G verify OK:	output1 + output2 = input + excess + k2*G
 
 You can run this demo to check the result:
 
-Environment preparation:
+**Environment preparation**:
 ```
 $ git clone https://github.com/garyyu/rust-secp256k1-zkp.git
 $ cd rust-secp256k1-zkp
