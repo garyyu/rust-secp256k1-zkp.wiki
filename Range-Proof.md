@@ -486,8 +486,143 @@ From above test results, it need average **40ms** for a verification and **80ms*
 
 That's a little bit higher than expectation! In case of 50 millions of UTXO, that need about 23 days to complete all the range proof verification, on my poor old MacBook Air; suppose a brand new computer is as 5 times faster as mine, that still need 4.6 days!
 
-So, in my view, the current range proof implementation is one of most important bottlenecks for those chains which adopt this range proof scheme.
+That's why a **_Batch Verification_** is needed! According to [this announcement](https://blockstream.com/2018/02/21/bulletproofs-faster-rangeproofs-and-much-more.html) at Feb 21, 2018 by Andrew Poelstra:  
+> Note that we have introduced two similar but separate concepts: aggregation is when a prover combines multiple rangeproofs into one, while batching is when a verifier checks multiple separate proofs at once.
+>
+> This means that two 64-bit rangeproofs can be validated in under 2.7 ms, or 1.3 ms per range. A thousand rangeproofs can be validated in 239 ms, or 0.24 ms per range, which is a 23x improvement over the old proofs. But it still gets better, because of aggregation. A thousand 8-fold aggregates (so 8000 ranges total) can be validated in 588 ms, or 74 microseconds per range, or a 78x improvement over the old rangeproofs.
 
-At least, a multiple threads optimization should be used for range proof verification. 
+### 2. Batch Verification of Range Proof
+
+Let's have a bench test to demo this batch verification:
+
+<details>
+  <summary>Source Code (Click to expand)</summary>
+  <p>
+<!-- the above p cannot start right at the beginning of the line and is mandatory for everything else to work -->
+
+```Rust
+    #[test]
+    fn bench_bulletproof_batch_verify() {
+        const BP_LENGTH: usize = 1_000;
+
+        let mut commits:Vec<Commitment> = vec![];
+        let mut proofs:Vec<RangeProof> = vec![];
+
+        let secp = Secp256k1::with_caps(ContextFlag::Commit);
+        let blinding = SecretKey::new(&secp, &mut OsRng::new().unwrap());
+        let value = 12345678;
+
+        let mut now = SystemTime::now();
+
+        for i in 1..BP_LENGTH+1 {
+            commits.push(secp.commit(value + i as u64, blinding).unwrap());
+            proofs.push(secp.bullet_proof(value + i as u64, blinding, blinding, None));
+        }
+
+        if let Ok(elapsed) = now.elapsed() {
+            let used_time = elapsed.as_secs();
+            let used_time_subsec_millis = elapsed.subsec_millis();
+            println!("spent time:\t{}.{:0<3}(s)/({} bullet proof creation)",
+                     used_time, used_time_subsec_millis, BP_LENGTH);
+        }
+
+        now = SystemTime::now();
+        let proof_range = secp.verify_bullet_proof_multi(commits, proofs, None);
+        if let Ok(elapsed) = now.elapsed() {
+            let used_time = elapsed.as_secs();
+            let used_time_subsec_millis = elapsed.subsec_millis();
+            println!("spent time:\t{}.{:0<3}(s)/(1 batch verify for {} bullet proofs)",
+                     used_time, used_time_subsec_millis, BP_LENGTH);
+        }
+        println!("\nproof_range:\t{:#x?}", proof_range.unwrap());
+    }
+
+    #[test]
+    fn bench_bulletproof_with_extra_batch_verify() {
+        const BP_LENGTH: usize = 1_000;
+
+        let mut commits:Vec<Commitment> = vec![];
+        let mut proofs:Vec<RangeProof> = vec![];
+        let mut extra_data_vec = vec![];
+
+        let secp = Secp256k1::with_caps(ContextFlag::Commit);
+        let blinding = SecretKey::new(&secp, &mut OsRng::new().unwrap());
+        let value = 12345678;
+        let mut extra_data = [0u8;64];
+        thread_rng().fill_bytes(&mut extra_data);
+
+        let mut now = SystemTime::now();
+
+        for i in 1..BP_LENGTH+1 {
+            commits.push(secp.commit(value + i as u64, blinding).unwrap());
+            extra_data_vec.push(extra_data.to_vec().clone());
+
+            proofs.push(secp.bullet_proof(
+                value + i as u64,
+                blinding,
+                blinding,
+                Some(extra_data.to_vec().clone())));
+        }
+
+        if let Ok(elapsed) = now.elapsed() {
+            let used_time = elapsed.as_secs();
+            let used_time_subsec_millis = elapsed.subsec_millis();
+            println!("spent time:\t{}.{:0<3}(s)/({} bullet proof creation w/ extra data)",
+                     used_time, used_time_subsec_millis, BP_LENGTH);
+        }
+
+        now = SystemTime::now();
+        let proof_range = secp.verify_bullet_proof_multi(
+            commits,
+            proofs,
+            Some(extra_data_vec.clone()));
+
+        if let Ok(elapsed) = now.elapsed() {
+            let used_time = elapsed.as_secs();
+            let used_time_subsec_millis = elapsed.subsec_millis();
+            println!("spent time:\t{}.{:0<3}(s)/(1 batch verify for {} bullet proofs w/ extra data)",
+                     used_time, used_time_subsec_millis, BP_LENGTH);
+        }
+        println!("\nproof_range:\t{:#x?}", proof_range.unwrap());
+    }
+```
+</p></details>
+
+Running result:
+
+```
+$ cargo test --release bench_bulletproof_batch_verify -- --nocapture
+
+running 1 test
+test bench::tests::bench_bulletproof_batch_verify ...
+spent time:	81.144(s)/(1000 bullet proof creation w/t extra message)
+spent time:	0.844(s)/(1 batch verify for 1000 bullet proofs w/t extra message)
+
+proof_range:	ProofRange {
+    min: 0x0,
+    max: 0xffffffffffffffff
+}
+test bench::tests::bench_bulletproof_batch_verify ... ok
+
+$ cargo test --release bench_bulletproof_with_extra_batch_verify -- --nocapture
+
+running 1 test
+test bench::tests::bench_bulletproof_with_extra_batch_verify ... test bench::tests::bench_bulletproof_with_extra_batch_verify has been running for over 60 seconds
+spent time:	82.608(s)/(1000 bullet proof creation w/ extra data)
+spent time:	0.816(s)/(1 batch verify for 1000 bullet proofs w/ extra data)
+
+proof_range:	ProofRange {
+    min: 0x0,
+    max: 0xffffffffffffffff
+}
+test bench::tests::bench_bulletproof_with_extra_batch_verify ... ok
+
+```
+
+The 1st bench test is for batch verification on 1000 range proof without extra message data; and 2nd bench test is almost same but with 64 bytes extra message data in each range proof.
+
+Based on this bench test demo result, we can say the batch verification performance is amazing! From 40ms to 0.8ms, that's near 50 times faster than the single verification!
+
+(To Be Continued)
 
 
