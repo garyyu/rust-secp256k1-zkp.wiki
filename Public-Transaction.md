@@ -9,6 +9,12 @@ vi = vor + voc + fee
 ```
 We still keep `excess` here for the purpose of randomly selecting `roc` for _change output_ (or _change_ address_).
 
-Instead of _Schnorr_ shared signature, we just adopt single signature from the sender, to verify _input_ `ri*G` belongs to this sender. The sum `ri*G + excess` is used for signature public key, and `excess` is randomly selected by sender.
+Instead of _Schnorr Shared Signature_, we just adopt single signature from the sender, to verify _input_ `ri*G` belongs to this sender. The sum `ri*G + excess` is used for signature public key, and `excess` is randomly selected by sender.
+
+But, wait! Will this be a disaster on that wonderful cut-through feature of [Mimblewimble protocol](https://github.com/fastgrin/grin/blob/master/doc/MIMBLEWIMBLE.md)?
+
+Yes. Once cut-through happen, the spent _output_ commitment and its related _input_ commitment will be removed, then, a signature with a _input_ commitment as the public key can't verify signature any more!
+
+So, to keep the wonderful cut-through feature, the signature must be bound to _output_ commitment instead of _input_ commitment, since UTXOs never cut-through.
 
 (To Be Continued)
