@@ -26,7 +26,7 @@ Design:
 * `xG = xSG+xRG` is used as the final signature's public key, this is a typical [[shared signature|Schnorr-Signatures-(Aggregate-Signatures)#key-aggregation]].
 * `xS` comes from calculation: `xS = roc - ri`.
 * `xR` is the blinding factor of **_receiver output_**.
-* The receiver need check the **_Pedersen Commitment_** balance, by `change_output + receiver_output = input + excess + (vi-vor-voc-fee)*H`, where `excess = xRG + xSG`.
+* The receiver need check the balance by `change_output + receiver_output = input + excess` and `vi-vor-voc-fee=0`, where `excess = xRG + xSG`.
 * `kR` and `kS` are secret nonces of receiver and sender. `nonce_sum = kRG + kSG` is used for aggregated _Schnorr Signature_.
 * The sign message is `fee || lock_height`.
 * Put `excess` (i.e. `xG`) as the _public key_ of the signature in _transaction kernel_ and publish.
