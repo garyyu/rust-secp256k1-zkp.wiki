@@ -17,4 +17,33 @@ Yes. Once cut-through happen, the spent _output_ commitment and its related _inp
 
 So, to keep the wonderful cut-through feature, the signature must be bound to _output_ commitment instead of _input_ commitment, since UTXOs never cut-through.
 
+Let's try to give a new design for _public transaction_, more simple than [design in previous page](https://github.com/garyyu/rust-secp256k1-zkp/wiki/Commitment-without-Range-Proof#2-simulation-of-public-transaction).
+
+### 1. New Design of _Public Transaction_ Implementation
+
+Design:
+* Let `xS` and `xR` are private keys of sender and receiver, which are used for _Schnorr Signature_.
+* `xG = xSG+xRG` is used as the final signature's public key, this is a typical [[shared signature|Schnorr-Signatures-(Aggregate-Signatures)#key-aggregation]].
+* `xS` comes from calculation: `xS = roc - ri`.
+* `xR` is the blinding factor of **_receiver output_**.
+* The receiver need check the **_Pedersen Commitment_** balance, by `change_output + receiver_output = input + excess + (vi-vor-voc-fee)*H`, where `excess = xRG + xSG`.
+* `kR` and `kS` are secret nonces of receiver and sender. `nonce_sum = kRG + kSG` is used for aggregated _Schnorr Signature_.
+* The sign message is `fee || lock_height`.
+* Put `excess` (i.e. `xG`) as the _public key_ of the signature in _transaction kernel_ and publish.
+
+<details>
+  <summary>Source Code (Click to expand)</summary>
+  <p>
+<!-- the above p cannot start right at the beginning of the line and is mandatory for everything else to work -->
+
+```Rust
+```
+</p></details>
+
+
+And here is the running result:
+
+```
+```
+
 (To Be Continued)
