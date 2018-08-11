@@ -20,11 +20,14 @@ So, to keep the wonderful cut-through feature, the signature must be bound to _o
 Let's try to give a new design for _public transaction_, more simple than [design in previous page](https://github.com/garyyu/rust-secp256k1-zkp/wiki/Commitment-without-Range-Proof#2-simulation-of-public-transaction).
 
 ### 1. New Design of _Public Transaction_ Implementation
-
+```
+ri*G + excess = roc*G + ror*G
+vi = vor + voc + fee
+```
 Design:
 * Let `xS` and `xR` are private keys of sender and receiver, which are used for _Schnorr Signature_.
 * `xG = xSG+xRG` is used as the final signature's public key, this is a typical [[shared signature|Schnorr-Signatures-(Aggregate-Signatures)#key-aggregation]].
-* `xS` comes from calculation: `xS = roc - ri`.
+* `xS` comes from calculation: `xS = roc - ri`, where `roc` is receiver selected random secret.
 * `xR` is the blinding factor of **_receiver output_**.
 * The receiver need check the balance by `change_output + receiver_output = input + excess` and `vi-vor-voc-fee=0`, where `excess = xRG + xSG`.
 * `kR` and `kS` are secret nonces of receiver and sender. `nonce_sum = kRG + kSG` is used for aggregated _Schnorr Signature_.
