@@ -574,6 +574,28 @@ The 1st bench test is for batch verification on 1000 range proof without extra m
 
 Based on this bench test demo result, we can say the batch verification performance is amazing! From 40ms to 0.8ms, that's near 50 times faster than the single verification!
 
+
+### 4. Range Proof Aggregation
+
+Note that there're two similar but separate concepts: **aggregation** is when a prover combines multiple rangeproofs into one, while **batching** is when a verifier checks multiple separate proofs at once.
+
+Aggregation can help in 2 aspects: smaller average size of rangeproof per-commitment, and of course faster average verification time.
+
+<details>
+  <summary>Source Code (Click to expand)</summary>
+  <p>
+<!-- the above p cannot start right at the beginning of the line and is mandatory for everything else to work -->
+
+```Rust
+
+```
+</p></details>
+Running result:
+
+```
+
+```
+
 (To Be Continued)
 
 
