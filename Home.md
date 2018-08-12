@@ -13,7 +13,7 @@ Welcome to the rust-secp256k1-zkp wiki!
 - [[CT Mutual Procedure|Confidential-Transaction:-A-Mutual-Cooperation-Procedure]]
 
 **Researches**
-- [[Commitment w/t Range Proof|Commitment-without-Range-Proof]]
+- [[Commitment w/o Range Proof|Commitment-without-Range-Proof]]
 - [[Public Transaction|Public-Transaction]]
 
 
