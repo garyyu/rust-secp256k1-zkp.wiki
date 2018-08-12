@@ -12,5 +12,5 @@
 - [[CT Mutual Procedure|Confidential-Transaction:-A-Mutual-Cooperation-Procedure]]
 
 **Researches**
-- [[Commit w/t Range Proof|Commitment-without-Range-Proof]]
+- [[Commit w/o Range Proof|Commitment-without-Range-Proof]]
 - [[Public Transaction|Public-Transaction]]
