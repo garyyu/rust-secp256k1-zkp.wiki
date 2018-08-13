@@ -1,4 +1,4 @@
-As discussed in [[Commitment w/t Range Proof|Commitment-without-Range-Proof]], a _public transaction_ can be defined in this form:
+As discussed in [[Commitment w/o Range Proof|Commitment-without-Range-Proof]], a _public transaction_ can be defined in this form:
 ```
 (ri*G+0*H) + excess'+ (offset*G+(vi-vor-voc-fee)*H) = (roc*G+0*H) + (ror*G+0*H)
 ```
