@@ -31,7 +31,7 @@ Then anyone can verify this signature with signer's public key `P = p*G`, by che
 
 ### Schnorr Signature
 
-Let's take a look at Schnorr Signature. (**the version** of the Dr Maxwell's [paper](https://eprint.iacr.org/2018/068.pdf))
+Let's take a look at Schnorr Signature. (**the version** of the Dr Maxwell's [paper](https://eprint.iacr.org/2018/068.pdf)) And there's a good [simple introduction here](http://web.stanford.edu/class/cs259c/lectures/schnorr.pdf).
 
 To sign a message `m`:
 1. Select a random EC point `R=k*G`.
