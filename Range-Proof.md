@@ -1,5 +1,7 @@
 Range Proof is used to prove, with zero-knowledge (i.e. without revealing the amount or the blinding factor), that the value committed to in a given [[Pedersen Commitment|Pedersen-Commitment]] falls within a certain range in [0, 2^64], so that user cannot exploit the blinding to produce overflow attacks, etc.
 
+The original paper "_Bulletproofs: Short Proofs for Confidential Transactions and More_" is [here](https://eprint.iacr.org/2017/1066.pdf).
+
 **Why** _range proof_ is necessary for each _output_ commitment?
 
 Let's have a simple example to demo it.
