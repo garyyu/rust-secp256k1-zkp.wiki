@@ -44,6 +44,25 @@ Let's take a look at what's the exact value of _G_ and _H_ in _Pedersen Commitme
 * For `G`, refer to the [source code](https://github.com/garyyu/secp256k1-zkp/blob/testnet3/src/modules/generator/main_impl.h#L43-L56), 11 (hex `0x0B`) represent _Y_ is even, and 10 (hex `0x0A`) represent _Y_ is odd. That's just a hardcoded definition in this _secp256k1-zkp_ lib.
 * For `H`, refer to the [source code](https://github.com/garyyu/secp256k1-zkp/blob/testnet3/src/modules/generator/main_impl.h#L34-L35), same for odd/even definition.
 
+## H
+
+*H* is an alternate secp256k1 generator, used in Elements Alpha. It's computed as the hash of the above *G*, DER-encoded with 0x04 (uncompressed pubkey) as its flag byte.
+
+```
+G_bytes = '0479be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8'
+
+H = C.lift_x(int(hashlib.sha256(G_bytes).hexdigest(),16))
+```
+To check it:
+
+```
+$ echo "0479be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8" | xxd -r -p > G.bin
+
+$ openssl dgst -sha256 G.bin
+SHA256(G.bin)= 50929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0
+```
+
+
 ## Run Code to Check
 
 Let's check it by run a _Rust_ test:
