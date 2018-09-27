@@ -41,8 +41,11 @@ Let's take a look at what's the exact value of _G_ and _H_ in _Pedersen Commitme
 * About **compressed form** of _EC_ point. The EC point (_X_, _Y_) serialization is _04_+_X_+_Y_ as uncompressed, and (_02_+_X_ as compressed if _Y_ is even), and (_03_+_X_ as compressed if _Y_ is odd). But, wait, why above links show the compressed form of _G_ and _H_ has _0x0a_ and _0x0b_ as first byte? instead of _0x02_ or _0x03_.
 
 **Answer** to above question:
-* For `G`, refer to the [source code](https://github.com/garyyu/secp256k1-zkp/blob/testnet3/src/modules/generator/main_impl.h#L43-L56), 11 (hex `0x0B`) represent _Y_ is even, and 10 (hex `0x0A`) represent _Y_ is odd. That's just a hardcoded definition in this _secp256k1-zkp_ lib.
-* For `H`, refer to the [source code](https://github.com/garyyu/secp256k1-zkp/blob/testnet3/src/modules/generator/main_impl.h#L34-L35), same for odd/even definition.
+* For `G`, refer to the [source code](https://github.com/garyyu/secp256k1-zkp/blob/testnet3/src/modules/generator/main_impl.h#L43-L56)
+* For `H`, refer to the [source code](https://github.com/garyyu/secp256k1-zkp/blob/testnet3/src/modules/generator/main_impl.h#L34-L35)
+* There's no direct mapping between `02/03` and the `0a/0b` in secp256k1-zkp lib. If Y is [Quadratic Residue](https://github.com/mimblewimble/secp256k1-zkp/blob/master/src/modules/commitment/main_impl.h#L26), it will return `8`, because `9 ^ 1 = 8`; if commitment's 1st byte is odd (i.e. 9), EC [point negation](https://github.com/mimblewimble/secp256k1-zkp/blob/master/src/modules/commitment/main_impl.h#L18).
+Quadratic residue is a different concept from Y odd/even. For detail about **quadratic residue**, you can find it in [BIP-Schnorr](https://github.com/sipa/bips/blob/bip-schnorr/bip-schnorr.mediawiki). I pick a short desciption here:
+> A product of two numbers is a quadratic residue when either both or none of the factors are quadratic residues. As -1 is not a quadratic residue, and the two Y coordinates corresponding to a given X coordinate are each other's negation, this means exactly one of the two must be a quadratic residue.
 
 ## H
 
