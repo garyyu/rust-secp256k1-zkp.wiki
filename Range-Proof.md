@@ -619,8 +619,4 @@ Verification:	ProofRange {
 }
 ```
 
-**Note**: somehow a problem (perhaps a bug) exist in current implementation, which cause this aggregation fail sometimes (with 64 bytes zero tail) and verify fail. To be investigated...
-
-(To Be Continued)
-
 
