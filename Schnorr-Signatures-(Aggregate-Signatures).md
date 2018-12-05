@@ -35,27 +35,21 @@ Let's take a look at Schnorr Signature. (**the version** of the Dr Maxwell's [pa
 
 To sign a message `m`:
 1. Select a random EC point `R=k*G`.
-2. Calculate `e = hash(P,R,m)`, where `P=p*G` is signer's public key.
+2. Calculate `e = hash(R,P,m)`, where `P=p*G` is signer's public key.
 3. Calculate `k + e*p` as `s`, where `p` is signer's private key.
 4. Done. The signature is `(R,s)`.
 
 Then anyone can verify this signature `(R,s)` with signer's public key `P=p*G`:
-1. Calculate `e = hash(P,R,m)`.
-2. `s*G = R + hash(P,R,m)*P`
+1. Calculate `e = hash(R,P,m)`.
+2. `s*G = R + hash(R,P,m)*P`
 3. Verify if above equation is true. Done.
 
 **secp256k1 version**:
 
-To save space, the secp256k1 lib take the signature format as `(s,r)` instead of `(R,s)`, where `r` is the x-coordinate of EC point `R`. `(s,r)` is 64 bytes which is then same as ECDSA signature.
+To save space, the secp256k1 lib take the signature format as `(r,s)` instead of `(R,s)`, where `r` is the x-coordinate of EC point `R`. `(r,s)` is 64 bytes which is then same as ECDSA signature.
 
-To sign a message `m`:
-1. Select a random EC point `R=k*G`, get EC point `R` x-coordinate `r`.
-2. Calculate `e = hash(r,m)`.
-3. Calculate `k + e*p` as `s`, where `p` is signer's private key.
-4. Done. The signature is `(s,r)`.
-
-Then anyone can verify this signature `(s,r)` with signer's public key `P=p*G`:
-1. Calculate `e = hash(r,m)`.
+To verify this signature `(r,s)` with signer's public key `P=p*G`:
+1. Calculate `e = hash(R,P,m)`.
 2. Calculate `R' = s*G - e*P`
 3. Verify `R'.x = r`. Done. Where `R'.x` is the x-coordinate of EC point `R'`.
 
@@ -68,11 +62,9 @@ An exciting thing in Schnorr Signature: the equation `s*G = R + hash(P,R,m)*P` i
 
 ### Signature Aggregation (Batch Verification)
 
-The 1st nice feature it will bring is _batch verification_: for 1000 signatures, we don't need calculate 2000 multiplications on EC points, just 2 points multiplications and 1000 points addition plus 2000 arithmetic addition, since `sum(s)*G = sum(R) + sum{hash(P,R,m)}*P`. _Batch verification_ save a lot of computation.
+The 1st nice feature it will bring is _batch verification_: for 1000 signatures, we don't need calculate 2000 multiplications on EC points, just 2 points multiplications and 1000 points addition plus 2000 arithmetic addition, since `sum(s)*G = sum(R) + sum{hash(R,P,m)}*P`. _Batch verification_ save a lot of computation.
 
-We still need to know all the public keys (each `R` and each `P`), but at least all the signatures in the block can take only ONE `sum(s)` (32 bytes). Signature aggregation can be done by a miner and save a lot of space in the block.
-
-This aggregation has an obvious requirement for signature format: each single signature must have `(R,s)` format instead of `(s,r)` format! that means we can't do this aggregation with `(s,r)` format signature, because `r` is just x-coordinate of `R`.
+We still need to know all the public keys (each `R` and each `P`), but at least all the signatures in the block can take only ONE `sum(s)` (32 bytes). 
 
 ### Key Aggregation
 
@@ -81,24 +73,24 @@ We can use a pair of private keys (p1,p2) and generate a shared signature:
 To sign a message `m`:
 1. Select two random EC points `R1=k1*G` and `R2=k2*G`, get `R=R1+R2`.
 2. Calculate `P=P1+P2`, where `p1` is 1st private key, `P1=p1*G` is 1st public key; `p2` and `P2` for 2nd.
-3. Calculate `k1 + hash(P,R,m)*p1` as `s1`, calculate `k2 + hash(P,R,m)*p2` as `s2`. And `s=s1+s2`.
+3. Calculate `k1 + hash(R,P,m)*p1` as `s1`, calculate `k2 + hash(R,P,m)*p2` as `s2`. And `s=s1+s2`.
 4. Done. The signature is `(R,s) = (R1+R2,s1+s2)`, for shared public key `P=P1+P2`.
 
 Then anyone can verify this signature with the shared public key `P=P1+P2`:
-1. `s*G = R + hash(P,R,m)*P`.
+1. `s*G = R + hash(R,P,m)*P`.
 2. Done.
 
 Because
 ```
    s*G 
  = s1*G                        +   s2*G
- = k1*G + {hash(P,R,m)}*p1*G   +   k2*G + {hash(P,R,m)}*p2*G
- = R1+{hash(P,R,m)}*P1         +   R2+{hash(P,R,m)}*P2
- = (R1+R2) + {hash(P,R,m)}*(P1+P2)
- = R + {hash(P,R,m)}*P
+ = k1*G + {hash(R,P,m)}*p1*G   +   k2*G + {hash(R,P,m)}*p2*G
+ = R1+{hash(R,P,m)}*P1         +   R2+{hash(R,P,m)}*P2
+ = (R1+R2) + {hash(R,P,m)}*(P1+P2)
+ = R + {hash(R,P,m)}*P
 ```
 
-This aggregation has an obvious constraint: when each party sign, the `hash(P,R,m)` must be same, that means, all participants must share with each other about their public key `Pi, i=1..N` (suppose we have `N` parties), and their chosen `Ri, i=1..N`.
+This aggregation has an obvious constraint: when each party sign, the `hash(R,P,m)` must be same, that means, all participants must share with each other about their public key `Pi, i=1..N` (suppose we have `N` parties), and their chosen `Ri, i=1..N`.
 
 ## Interesting Demos
 Now, let's do some interesting demos on these.
@@ -491,7 +483,7 @@ Let's have a demo for 3 Keys.
 
         println!("public key (P):\t\t{:?}\nprivate key (p):\t{:?}", pk1, sk1);
 
-        // e=hash(R.x, m)    s=k1+e*p1    sig1=(s,r1)
+        // e=hash(R, P, m)    s=k1+e*p1    sig1=(s,r1)
         let sig1 = sign_single(&secp, &msg, &sk1, Some(&secnonce_1), Some(&nonce_sum), Some(&nonce_sum)).unwrap();
         println!("msg:\t\t\t{:?}", msg);
         println!("\nschnorr sig1:\t\t{:?}", sig1);
@@ -512,7 +504,7 @@ Let's have a demo for 3 Keys.
 
         println!("public key (P):\t\t{:?}\nprivate key (p):\t{:?}", pk2, sk2);
 
-        // e=hash(R.x, m)    s=k2+e*p2    sig2=(s,r2)
+        // e=hash(R, P, m)    s=k2+e*p2    sig2=(s,r2)
         let sig2 = sign_single(&secp, &msg, &sk2, Some(&secnonce_2), Some(&nonce_sum), Some(&nonce_sum)).unwrap();
         println!("msg:\t\t\t{:?}", msg);
         println!("\nschnorr sig2:\t\t{:?}", sig2);
@@ -533,7 +525,7 @@ Let's have a demo for 3 Keys.
 
         println!("public key (P):\t\t{:?}\nprivate key (p):\t{:?}", pk3, sk3);
 
-        // e=hash(R.x, m)    s=k3+e*p3    sig3=(s,r3)
+        // e=hash(R, P, m)    s=k3+e*p3    sig3=(s,r3)
         let sig3 = sign_single(&secp, &msg, &sk3, Some(&secnonce_3), Some(&nonce_sum), Some(&nonce_sum)).unwrap();
         println!("msg:\t\t\t{:?}", msg);
         println!("\nschnorr sig3:\t\t{:?}", sig3);
@@ -612,11 +604,11 @@ Explain:
 1. Generate random number nonce: `k1,k2,k3`
 2. Calculate public nonce: `R1,R2,R3`, for each `Ri=ki*G`
 3. Sum public nonce: `R = R1+R2+R3`
-4. Calculate 1st signature: sig1. `e=hash(R.x, m)    s=k1+e*p1    sig1=(s,R1.x)`
+4. Calculate 1st signature: sig1. `e=hash(R, P, m)    s=k1+e*p1    sig1=(s,R1.x)`
 5. Verify sig1: `sig1.s*G-e*P1 = k1*G+e*p1*G-e*P1 = R1`, check `R1.x == sig1.r ?`
-6. Calculate 2nd signature: sig2. `e=hash(R.x, m)    s=k2+e*p2    sig2=(s,R2.x)`
+6. Calculate 2nd signature: sig2. `e=hash(R, P, m)    s=k2+e*p2    sig2=(s,R2.x)`
 7. Verify sig2: `sig2.s*G-e*P2 = k2*G+e*p2*G-e*P2 = R2`, check `R2.x == sig2.r ?`
-8. Calculate 3rd signature: sig3. `e=hash(R.x, m)    s=k3+e*p3    sig3=(s,R3.x)`
+8. Calculate 3rd signature: sig3. `e=hash(R, P, m)    s=k3+e*p3    sig3=(s,R3.x)`
 9. Verify sig3: `sig3.s*G-e*P3 = k3*G+e*p3*G-e*P3 = R3`, check `R3.x == sig3.r ?`
 10. Combine signature: `s=s1+s2+s3, R.x = (R1+R2+R3).x`
 10. Batch Verification: sum public keys: `P = P1+P2+P3`, then `sig.s*G-e*P = (k1+k2+k3)*G+(e*p1+e*p2+e*p3)*G-e*P = R1+R2+R3 + e*(P1+P2+P3) - e*P = R`, check `R.x == sig.r ?`.
