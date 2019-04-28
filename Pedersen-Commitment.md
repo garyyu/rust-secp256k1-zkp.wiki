@@ -70,7 +70,7 @@ SHA256(G.bin)= 50929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0
 
 Let's check it by run a _Rust_ test:
 ```
-$ git clone https://github.com/garyyu/rust-secp256k1-zkp.git
+$ git clone --recursive https://github.com/garyyu/rust-secp256k1-zkp.git
 $ cd rust-secp256k1-zkp
 $ cargo test test_show_g_and_h -- --nocapture
 ```
