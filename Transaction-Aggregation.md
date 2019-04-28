@@ -36,7 +36,7 @@ Let's check details by run the following  _Rust_ test step by step.
 
 Environment preparation:
 ```
-$ git clone https://github.com/garyyu/rust-secp256k1-zkp.git
+$ git clone --recursive https://github.com/garyyu/rust-secp256k1-zkp.git
 $ cd rust-secp256k1-zkp
 $ cargo build --release
 ```
