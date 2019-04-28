@@ -6,7 +6,7 @@ Confidential Transaction is a method of increasing the privacy of a transaction 
 
 Let's check _Confidential Transaction_ details by run the following step by step _Rust_ test:
 ```
-$ git clone https://github.com/garyyu/rust-secp256k1-zkp.git
+$ git clone --recursive https://github.com/garyyu/rust-secp256k1-zkp.git
 $ cd rust-secp256k1-zkp
 $ cargo build --release
 ```
